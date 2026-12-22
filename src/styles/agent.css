@@ -313,6 +313,7 @@ details:last-of-type {
 }
 summary {
   min-height: 52px;
+  padding-block: 0.7rem;
   align-content: center;
   font-size: 1.1em;
   font-weight: 680;

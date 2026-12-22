@@ -2,7 +2,7 @@
 
 A personal site that asks who is looking, then shows the version made for them.
 
-[![The home page asks “Who’s looking?” above six doors, one for each version](public/share/home.jpg)](https://v-jeeva.vercel.app)
+[![The home page asks “Who’s looking?” above seven doors, one for each version](public/share/home.jpg)](https://v-jeeva.vercel.app)
 
 **[See it live](https://v-jeeva.vercel.app)**, or go straight to a version:
 
@@ -33,13 +33,19 @@ A personal site that asks who is looking, then shows the version made for them.
       <br><b>People with questions</b><br>A telephone switchboard that finds the answer, or refuses
     </td>
     <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/break/"><img src="public/share/break.jpg" alt="A red claw machine with a sign that reads “Say anything” and a claw with two eyes"></a>
+      <br><b>People who break things</b><br>A claw machine that believes any trick, and the safeguards that stop it
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://v-jeeva.vercel.app/explore/"><img src="public/share/explore.jpg" alt="A name woven in white thread on a dark blue loom"></a>
       <br><b>Everyone else</b><br>A loom that weaves the page
     </td>
   </tr>
 </table>
 
-Each version is its own small 3D world, modelled in code. The words are plain HTML, so every page also works with 3D or JavaScript turned off.
+Every world is modelled in code. The words are plain HTML, so every page also works with 3D or JavaScript turned off.
 
 Built with Astro, TypeScript, three.js, GSAP and Lenis.
 
@@ -112,6 +118,8 @@ Add these to the address of any 3D version: `?tier=low|medium|high`, `?nogl`. `/
 ## Deploy
 
 Import the repository in Vercel. It detects Astro, and `vercel.json` sets the security headers. Set the live address as `url` in `src/me/site.ts`, or as `PUBLIC_SITE_URL` in the host's settings.
+
+To count visits, turn on Web Analytics for the project in Vercel, then set `analytics: true` in `src/me/site.ts`. Only the page and any `utm_` tags are sent, never what a visitor typed.
 
 ## Licence
 

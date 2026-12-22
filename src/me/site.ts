@@ -21,6 +21,8 @@ export const site = {
   email: 'mjeevanantham04@gmail.com',
   /** Made from the recruiter page by `pnpm resume`. */
   resume: '/Jeevanantham-M-resume.pdf',
+  /** Counts page visits with Vercel Web Analytics. Turn it on in Vercel first, or its script is missing. */
+  analytics: true,
   links: {
     LinkedIn: 'https://www.linkedin.com/in/jeevanantham-dev',
     GitHub: 'https://github.com/Mjeevanantham',

@@ -20,6 +20,8 @@ export const site = {
   email: 'alex@example.com',
   /** Made from the recruiter page by `pnpm remake`. */
   resume: '/Alex-Example-resume.pdf',
+  /** Counts page visits with Vercel Web Analytics. Turn it on in Vercel first, or its script is missing. */
+  analytics: false,
   links: {
     LinkedIn: 'https://www.linkedin.com/in/example',
     GitHub: 'https://github.com/example',

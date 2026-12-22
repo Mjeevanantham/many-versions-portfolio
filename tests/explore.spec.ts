@@ -25,9 +25,20 @@ test('warp loader counts threads, skips repeat visits, and never traps past 4s',
   await expect(page.locator('html')).toHaveAttribute('data-loader', 'settled', { timeout: 6_000 });
 
   // Repeat visit in the same session skips the stringing intro immediately.
+  await page.addInitScript(() => {
+    const states: (string | undefined)[] = [];
+    Object.assign(window, { loaderStates: states });
+    new MutationObserver(() => states.push(document.documentElement.dataset.loader)).observe(
+      document,
+      { subtree: true, attributeFilter: ['data-loader'] },
+    );
+  });
   await page.reload();
-  const immediateState = await page.locator('html').getAttribute('data-loader');
-  expect(immediateState).toBe('settled');
+  await expect(page.locator('html')).toHaveAttribute('data-loader', 'settled');
+  const states = await page.evaluate(
+    () => (window as unknown as { loaderStates: string[] }).loaderStates,
+  );
+  expect(new Set(states)).toEqual(new Set(['settled']));
 
   // Even if 3D asset loading stalls past 4 seconds, the 4s safety cutoff releases the loader.
   await page.goto('/explore/?tier=low&loader=1&loaderDelay=5200');
@@ -207,52 +218,56 @@ test('about pin fits laptop, tablet, and phone viewports and aligns shuttle Y wi
       const expectedPass = Math.floor(targetCursor);
       const targetY = aboutTop + pinLen * ((targetCursor / count) * 0.78);
       await page.evaluate((y) => window.scrollTo(0, y), targetY);
-      await page.waitForTimeout(180);
+      // Measure again until it settles: a slow machine takes a while to draw a large page.
+      await expect(async () => {
+        const check = await page.evaluate((passIdx) => {
+          const frame = document.querySelector<HTMLElement>('[data-about-frame]')!;
+          const fr = frame.getBoundingClientRect();
+          const lines = [...document.querySelectorAll<HTMLElement>('#about .about-line')];
+          const ys = lines.map((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
 
-      const check = await page.evaluate((passIdx) => {
-        const frame = document.querySelector<HTMLElement>('[data-about-frame]')!;
-        const fr = frame.getBoundingClientRect();
-        const lines = [...document.querySelectorAll<HTMLElement>('#about .about-line')];
-        const ys = lines.map((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
-
-        let seenUnfinished = false;
-        let monotonic = true;
-        for (const y of ys) {
-          if (y > 0.5) {
-            seenUnfinished = true;
-          } else if (seenUnfinished) {
-            monotonic = false;
+          let seenUnfinished = false;
+          let monotonic = true;
+          for (const y of ys) {
+            if (y > 0.5) {
+              seenUnfinished = true;
+            } else if (seenUnfinished) {
+              monotonic = false;
+            }
           }
-        }
 
-        const shuttleOn = frame.style.getPropertyValue('--shuttle-on');
-        const shuttleY = parseFloat(frame.style.getPropertyValue('--shuttle-y') || '0');
-        const mask = lines[passIdx]!.parentElement!;
-        const mr = mask.getBoundingClientRect();
-        const expectedBaselineY = mr.top - fr.top + mr.height * 0.84;
+          const shuttleOn = frame.style.getPropertyValue('--shuttle-on');
+          const shuttleY = parseFloat(frame.style.getPropertyValue('--shuttle-y') || '0');
+          const mask = lines[passIdx]!.parentElement!;
+          const mr = mask.getBoundingClientRect();
+          const expectedBaselineY = mr.top - fr.top + mr.height * 0.84;
 
-        return {
-          frameTop: fr.top,
-          frameBottom: fr.bottom,
-          rightRoomRatio: (window.innerWidth - fr.right) / window.innerWidth,
-          monotonic,
-          shuttleOn,
-          shuttleDeltaPx: Math.abs(shuttleY - expectedBaselineY),
-        };
-      }, expectedPass);
+          return {
+            frameTop: fr.top,
+            frameBottom: fr.bottom,
+            rightRoomRatio: (window.innerWidth - fr.right) / window.innerWidth,
+            monotonic,
+            shuttleOn,
+            shuttleDeltaPx: Math.abs(shuttleY - expectedBaselineY),
+          };
+        }, expectedPass);
 
-      expect(check.frameTop, `top at ${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(0);
-      expect(check.frameBottom, `bottom at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(
-        vp.height + 2,
-      );
-      expect(check.monotonic, `top-to-bottom order at ${vp.width}x${vp.height}`).toBe(true);
-      expect(check.shuttleOn, `shuttle active in frame at ${vp.width}x${vp.height}`).toBe('1');
-      expect(check.shuttleDeltaPx, `shuttle Y sync at ${vp.width}x${vp.height}`).toBeLessThan(1.5);
-      if (vp.expectStageRight) {
-        expect(check.rightRoomRatio, `open loom stage at ${vp.width}x${vp.height}`).toBeGreaterThan(
-          0.2,
+        expect(check.frameTop, `top at ${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(0);
+        expect(check.frameBottom, `bottom at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(
+          vp.height + 2,
         );
-      }
+        expect(check.monotonic, `top-to-bottom order at ${vp.width}x${vp.height}`).toBe(true);
+        expect(check.shuttleOn, `shuttle active in frame at ${vp.width}x${vp.height}`).toBe('1');
+        expect(check.shuttleDeltaPx, `shuttle Y sync at ${vp.width}x${vp.height}`).toBeLessThan(
+          1.5,
+        );
+        if (vp.expectStageRight) {
+          expect(
+            check.rightRoomRatio,
+            `open loom stage at ${vp.width}x${vp.height}`,
+          ).toBeGreaterThan(0.2);
+        }
+      }).toPass({ timeout: 5_000 });
     }
   }
 });

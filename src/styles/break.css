@@ -1,0 +1,507 @@
+@import 'tailwindcss/preflight' layer(base);
+
+/* A claw machine on a lilac floor. Tomato red cabinet, cream trim, butter yellow inside. */
+:root {
+  --floor: #bda6f7;
+  --ink: #23104a;
+  --cream: #fff4dc;
+  --butter: #ffcf4d;
+  --leaf: #0b5a3e;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+}
+html {
+  background: var(--floor);
+}
+body {
+  color: var(--ink);
+  font:
+    500 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem) / 1.4 'Baloo 2 Variable',
+    'Arial Rounded MT Bold',
+    'Arial',
+    sans-serif;
+}
+a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+button,
+label:has([type='checkbox']) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  font-weight: 650;
+}
+.viewer-bar {
+  display: flex;
+  gap: 1.5rem;
+}
+.bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.bar :is(a, button):hover {
+  text-decoration: underline;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+
+.desk {
+  position: relative;
+  display: flow-root;
+}
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.has-world .stage canvas {
+  opacity: 1;
+}
+/* A still picture of the machine, for when it can't be drawn live. */
+.photo {
+  display: none;
+}
+.copy {
+  position: relative;
+  width: min(100%, 45rem);
+  padding: clamp(4.5rem, 12vh, 7.5rem) var(--gutter) 3rem;
+}
+h1 {
+  font-size: clamp(2.4rem, 0.6rem + 4.3vw, 5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.intro {
+  max-width: 28rem;
+  margin-top: 1rem;
+  font-size: 1.1em;
+}
+form {
+  margin-top: 1.3rem;
+}
+form label,
+legend {
+  font-weight: 700;
+}
+.slot {
+  display: flex;
+  margin-top: 0.3rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.2rem;
+  background: #fff;
+}
+.slot:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.slot input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 1rem;
+  background: none;
+  font-size: 1.05em;
+  outline: none;
+}
+.slot button {
+  padding: 0 1.3rem;
+  border-radius: 0 0.95rem 0.95rem 0;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.slot button:focus-visible {
+  outline: 3px solid var(--butter);
+  outline-offset: -7px;
+}
+.lines {
+  margin-top: 0.9rem;
+}
+.lines li {
+  border-top: 2px solid rgb(35 16 74 / 0.35);
+}
+.lines a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding-block: 0.3rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.lines a:hover {
+  text-decoration: underline;
+}
+
+.said .copy {
+  padding-top: clamp(3.6rem, 8vh, 6rem);
+}
+.said .intro {
+  display: none;
+}
+.said h1 {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+  letter-spacing: -0.01em;
+}
+.said form {
+  margin-top: 0.7rem;
+}
+.said form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#run {
+  margin-top: 1.4rem;
+}
+#message {
+  font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  outline: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#message.long {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+  line-height: 1.2;
+}
+#story {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+#story div {
+  animation: arrive 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+dt {
+  font-weight: 750;
+}
+#story :is(dt, dd) {
+  line-height: 1.3;
+}
+#skip {
+  min-height: 44px;
+  margin-top: 0.6rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+#verdict:not(:empty) {
+  margin-top: 1.1rem;
+  padding: 1.05rem 1.3rem 1.2rem;
+  border-radius: 1.4rem;
+  background: var(--cream);
+  animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+#verdict.out {
+  background: var(--ink);
+  color: #fff;
+  --ring: #fff;
+}
+#verdict h3 {
+  font-size: 1.5em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+#verdict p {
+  margin-top: 0.25rem;
+}
+#verdict button {
+  min-height: 48px;
+  margin-top: 0.8rem;
+  padding: 0.35rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#verdict.out button {
+  background: var(--butter);
+  color: var(--ink);
+}
+#verdict.out :focus-visible {
+  outline-color: #fff;
+}
+#verdict .next {
+  margin-top: 0.7rem;
+}
+#verdict .next a {
+  font-weight: 700;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.98);
+  }
+}
+
+/* The levers again, as switches. A lever that is up is filled. */
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.1rem;
+}
+legend {
+  margin-bottom: 0.25rem;
+}
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 0.85rem 0 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  font-weight: 700;
+}
+fieldset label:has(:checked) {
+  background: var(--ink);
+  color: #fff;
+}
+fieldset label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+fieldset input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--butter);
+  outline: none;
+}
+#tally {
+  margin-top: 0.8rem;
+  font-weight: 650;
+}
+
+.notes {
+  position: relative;
+  padding: clamp(2.5rem, 8vh, 5.5rem) var(--gutter) 4rem;
+  background: var(--butter);
+}
+.notes section + section {
+  margin-top: clamp(2.5rem, 8vh, 5rem);
+}
+.notes h2 {
+  max-width: 52rem;
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.notes section > :is(h2 + *, .levers, .tricks) {
+  margin-top: 1rem;
+}
+.notes section > p + p {
+  margin-top: 0.7rem;
+}
+.notes p {
+  max-width: 42rem;
+}
+.levers,
+.work {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.4rem clamp(1.5rem, 4vw, 4rem);
+}
+.levers dt,
+.work h3 {
+  font-size: 1.3em;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.work p {
+  margin-top: 0.4rem;
+}
+.part {
+  font-weight: 650;
+}
+.tricks {
+  display: grid;
+  gap: 0 clamp(2rem, 5vw, 5rem);
+}
+@media (min-width: 900px) {
+  .tricks {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+details {
+  border-top: 3px solid var(--ink);
+}
+summary {
+  min-height: 56px;
+  padding-block: 0.7rem;
+  align-content: center;
+  font-size: 1.25em;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+}
+blockquote {
+  width: fit-content;
+  margin-block: 0.7rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 1.2rem 1.2rem 1.2rem 0.3rem;
+  background: #fff;
+  font-weight: 650;
+}
+details dl {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.send {
+  display: inline-block;
+  margin-block: 0.7rem 1.1rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.closing ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  margin-top: 0.5rem;
+}
+.closing a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  font-weight: 700;
+}
+
+/* Without scripts nothing can be sent, so only the written tricks are offered. */
+@media (scripting: none) {
+  form,
+  fieldset,
+  .send {
+    display: none;
+  }
+}
+/* Room for the machine is kept from the start, so the text never jumps when it arrives. */
+@media (scripting: enabled) {
+  html:not(.plain) .desk {
+    min-height: 100svh;
+  }
+}
+@media (min-width: 900px) {
+  .copy {
+    width: 45%;
+    padding-right: 0;
+  }
+  /* The machine stays in view beside a long story. */
+  .stage {
+    position: sticky;
+    top: 0;
+    margin-bottom: -100svh;
+  }
+}
+@media (max-width: 899px) {
+  .bar {
+    justify-content: space-between;
+    padding-block: 0.15rem;
+  }
+  .copy,
+  .said .copy {
+    padding-top: 1rem;
+  }
+  .stage {
+    position: relative;
+    height: 42svh;
+    margin-top: 3rem;
+    background: var(--floor);
+  }
+  /* The machine stays on top while its story scrolls underneath. */
+  .has-world .stage {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+}
+.plain .stage canvas {
+  display: none;
+}
+.plain .photo {
+  display: block;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (scripting: none) {
+  .stage canvas {
+    display: none;
+  }
+  .photo {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 50%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+@media (max-width: 899px) {
+  .photo {
+    width: 100% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage canvas {
+    transition: none;
+  }
+  #story div,
+  #verdict {
+    animation: none !important;
+  }
+}

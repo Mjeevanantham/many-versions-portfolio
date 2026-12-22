@@ -245,6 +245,7 @@ dt {
 }
 .working summary {
   min-height: 44px;
+  padding-block: 0.4rem;
   align-content: center;
   font-weight: 620;
   cursor: pointer;

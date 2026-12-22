@@ -1,0 +1,22 @@
+---
+/** Counts page visits, only for a build made by Vercel, and only if `analytics` is on in src/me/site.ts. */
+import { site } from '@me/site';
+const counted = site.analytics && !!process.env.VERCEL;
+---
+
+{counted && <script>
+  import { inject, pageview } from '@vercel/analytics';
+  import { visitAddress } from '@/lib/visits';
+
+  // Automatic counting is off: it would count every question on the switchboard as a visit.
+  inject(
+    {
+      framework: 'astro',
+      disableAutoTrack: true,
+      basePath: import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_BASEPATH,
+      beforeSend: (event) => ({ ...event, url: visitAddress(event.url) }),
+    },
+    import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG,
+  );
+  pageview({ route: location.pathname, path: location.pathname });
+</script>}

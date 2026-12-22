@@ -20,6 +20,9 @@ importers:
       '@fontsource-variable/anybody':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource-variable/baloo-2':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource-variable/besley':
         specifier: 5.3.1
         version: 5.3.1
@@ -44,6 +47,9 @@ importers:
       '@fontsource-variable/sofia-sans-condensed':
         specifier: 5.3.1
         version: 5.3.1
+      '@vercel/analytics':
+        specifier: 2.0.1
+        version: 2.0.1
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@22.20.8)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)
@@ -494,6 +500,9 @@ packages:
 
   '@fontsource-variable/anybody@5.3.1':
     resolution: {integrity: sha512-xS8yhGWXhaO8YURvQYuAni0oiss0MwoPn2ipppUNvQt+di0MoByCKxP2nBvFwPc78iQcYnNL8TT0XmJHaCdc5w==}
+
+  '@fontsource-variable/baloo-2@5.3.1':
+    resolution: {integrity: sha512-Hb/tOhwssg0B8uYDTqnqHDcLrOukyTsCDQJMwroGfKg55OnelriNvXiokHxwuru9HELliwkSUPwLshjLY+EosQ==}
 
   '@fontsource-variable/besley@5.3.1':
     resolution: {integrity: sha512-DEOf6CiIKUJfkiq8CRxTryBik7EYlaSRySL+84daXJv5JUYLVtkpNkzVIO6gyjTdwkVu0OZq6a+gn/U6ViJ2/g==}
@@ -1076,6 +1085,35 @@ packages:
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
+
+  '@vercel/analytics@2.0.1':
+    resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
+    peerDependencies:
+      '@remix-run/react': ^2
+      '@sveltejs/kit': ^1 || ^2
+      next: '>= 13'
+      nuxt: '>= 3'
+      react: ^18 || ^19 || ^19.0.0-rc
+      svelte: '>= 4'
+      vue: ^3
+      vue-router: ^4
+    peerDependenciesMeta:
+      '@remix-run/react':
+        optional: true
+      '@sveltejs/kit':
+        optional: true
+      next:
+        optional: true
+      nuxt:
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+      vue-router:
+        optional: true
 
   '@volar/kit@2.4.36':
     resolution: {integrity: sha512-/P+q2JuI+K5LLRnbgSF6twYqoS0giGD7hMVIVwlz5/vCRWFsyfTgJIWt0dbTe4mv0gmYUJcdxesrBzStB7r+lw==}
@@ -2832,6 +2870,8 @@ snapshots:
 
   '@fontsource-variable/anybody@5.3.1': {}
 
+  '@fontsource-variable/baloo-2@5.3.1': {}
+
   '@fontsource-variable/besley@5.3.1': {}
 
   '@fontsource-variable/bricolage-grotesque@5.3.2': {}
@@ -3350,6 +3390,8 @@ snapshots:
       eslint-visitor-keys: 5.0.1
 
   '@ungap/structured-clone@1.4.0': {}
+
+  '@vercel/analytics@2.0.1': {}
 
   '@volar/kit@2.4.36(typescript@6.0.3)':
     dependencies:

@@ -250,12 +250,22 @@ export function askLines(
         'Do you store my question?',
         'Do you keep what I type?',
         'Is my question private?',
+        'Do you track visitors?',
+        'Are you tracking me?',
+        'Is my visit tracked or counted?',
+        'Do you collect data about me?',
+        'Do you use cookies?',
         'What can I ask?',
         'Help',
       ],
       answer: [
         'It’s a small search, not a language model. It compares your words with the lines on this board and plugs in the closest one. If nothing is close enough, it says so instead of guessing.',
         `It runs in your browser, so your question isn’t sent anywhere. I test it with ${samples} sample questions, including ones it has to refuse.`,
+        ...(site.analytics
+          ? [
+              'The site does count page visits, without cookies. The count never includes your question.',
+            ]
+          : []),
       ],
       from: { label: 'this page', href: '#directory' },
       next: ['agents', 'governance', 'site'],

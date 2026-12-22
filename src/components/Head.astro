@@ -1,6 +1,7 @@
 ---
 import { pages, type PageId } from '@me/pages';
 import { site } from '@me/site';
+import Visits from './Visits.astro';
 interface Props {
   /** Fills in the title, description and share picture. */
   page?: PageId;
@@ -34,3 +35,4 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <meta property="og:image:alt" content={pages[page].picture} />
 <meta name="twitter:card" content="summary_large_image" />
 {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<Visits />

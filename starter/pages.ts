@@ -10,7 +10,7 @@ export const pages = {
     title: 'Alex Example: software developer',
     description: site.description,
     picture:
-      'Six scenes in two rows: a train, a pop-up shop, trays of parts, a marble run, a switchboard and a loom.',
+      'Seven scenes in two rows: a train, a pop-up shop, trays of parts, a loom, a marble run, a claw machine and a switchboard.',
   },
   recruiter: {
     title: 'Alex Example: software developer for hire',
@@ -37,6 +37,13 @@ export const pages = {
       'Follow one customer message through an AI agent: plan, limits, records, write and check. Then take a part away and see what goes wrong.',
     picture: 'A marble run on an orange wall, with signs for each step of an AI agent.',
     card: ['Watch an\nAI agent\nanswer a\ncustomer.'],
+  },
+  break: {
+    title: 'Break the agent: trick a claw machine that believes you',
+    description:
+      'Type anything to trick a pretend AI agent out of an address, money or a secret code. See which safeguard stops it, then switch that off.',
+    picture: 'A red claw machine with a sign that reads “Say anything” and a claw with two eyes.',
+    card: ['This claw\nbelieves\nanything\nyou tell it.'],
   },
   ask: {
     title: 'Ask Alex: a switchboard that answers questions',

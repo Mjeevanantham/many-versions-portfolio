@@ -235,7 +235,7 @@ function contents(m: Materials) {
     ),
     m.steel,
   );
-  put(washer, loose, -0.6, -0.5);
+  put(washer, loose, 0.95, -2.1);
 
   // Spares at the far end of the bench, beside the contact switches.
   const far = new Part();

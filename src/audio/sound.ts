@@ -142,6 +142,14 @@ export function click(weight = 0.3) {
   if (weight > 0.4) note(150 - weight * 50, at, 0.12, weight * 0.2, 'sine');
 }
 
+/** A short arcade tune: up when a prize comes out, two low notes when it doesn't. */
+export function jingle(won: boolean) {
+  if (!on || ctx?.state !== 'running') return;
+  const from = ctx.currentTime + 0.05;
+  if (won) [523, 659, 784, 1047].forEach((hz, i) => note(hz, from + i * 0.09, 0.5, 0.07, 'square'));
+  else [220, 165].forEach((hz, i) => note(hz, from + i * 0.16, 0.4, 0.1, 'triangle'));
+}
+
 /** Connects the sound switch, taps on links and buttons, and optional ticks while scrolling. */
 export function attachSound(options: { tune: Tune; ticks?: number }) {
   tune = options.tune;

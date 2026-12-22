@@ -13,6 +13,8 @@ const cards = {
   home: {
     url: '/#choose',
     css: `.door-copy, footer, [data-sound] { display: none !important }
+      .door { min-height: 0 !important }
+      .door-art { flex-basis: 0 !important }
       header { padding: 50px 56px 44px !important }
       h1 { font-size: 92px !important }
       header p { max-width: none !important; margin-top: 14px !important; font-size: 34px !important }`,
@@ -47,6 +49,12 @@ const cards = {
     css: `.stage { visibility: visible }
       #card { left: 56px; top: 140px; color: #101a4a; font-family: 'Gabarito Variable' }
       #card b { font-size: 90px; font-weight: 800; letter-spacing: -0.03em }`,
+  },
+  break: {
+    url: '/break/?tier=high',
+    css: `.stage { visibility: visible }
+      #card { left: 56px; top: 130px; color: #23104a; font-family: 'Baloo 2 Variable' }
+      #card b { font-size: 88px; font-weight: 800; letter-spacing: -0.03em }`,
   },
   explore: {
     url: '/explore/?tier=high',

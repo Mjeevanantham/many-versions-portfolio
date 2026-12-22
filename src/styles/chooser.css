@@ -119,6 +119,10 @@ header p {
   --ground: #ff8c32;
   --ink: #101a4a;
 }
+.door-break {
+  --ground: #bda6f7;
+  --ink: #23104a;
+}
 .door-ask {
   --ground: #f2a9b7;
   --ink: #0b2a21;
@@ -136,12 +140,12 @@ header p {
   font-size: 1rem;
 }
 
-/* Two rows of three, with the words beside each picture. */
+/* The four ways to meet me on top, and the three AI toys below with their words beside them. */
 @media (min-width: 800px) {
   .doors {
     flex-wrap: wrap;
   }
-  /* Three to a row. The spare width goes to the door under the pointer. */
+  /* The spare width goes to the door under the pointer. */
   .door {
     flex: 1 1 27%;
     flex-direction: row;
@@ -160,6 +164,32 @@ header p {
   .door-art {
     order: 2;
     flex: 1 1 0;
+  }
+  .door:nth-child(-n + 4) {
+    flex-basis: 22%;
+    flex-direction: column;
+    min-height: 19rem;
+  }
+  .door:nth-child(-n + 4) .door-art {
+    order: 0;
+    flex: 1 1 9rem;
+  }
+  .door:nth-child(-n + 4) .door-copy {
+    flex: none;
+    width: 25vw;
+    min-height: 9.2rem;
+    padding-top: 1rem;
+  }
+}
+/* On tablets the woven name would lose its first and last letter. */
+@media (min-width: 800px) and (max-width: 1100px) {
+  .door-explore .door-art {
+    background: #343d68;
+  }
+  .door-explore .door-art img {
+    inset: 0 auto auto 0;
+    height: auto;
+    min-height: 0;
   }
 }
 @media (max-width: 799px) {

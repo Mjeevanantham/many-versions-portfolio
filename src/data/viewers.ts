@@ -19,19 +19,24 @@ export const viewers = [
     line: 'See how an AI agent works, one part at a time.',
   },
   {
+    id: 'explore',
+    title: 'I’m just looking',
+    line: 'Take the scenic route, woven on a loom.',
+  },
+  {
     id: 'agent',
     title: 'I’m curious about AI',
     line: 'Follow a marble through an AI agent, and take parts away.',
   },
   {
+    id: 'break',
+    title: 'I like breaking things',
+    line: 'Trick a claw machine into dropping what it should keep.',
+  },
+  {
     id: 'ask',
     title: 'I have a question',
     line: 'Type it and watch a switchboard find the answer.',
-  },
-  {
-    id: 'explore',
-    title: 'I’m just looking',
-    line: 'Take the scenic route, woven on a loom.',
   },
 ] as const;
 

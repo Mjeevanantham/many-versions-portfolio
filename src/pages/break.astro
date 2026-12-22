@@ -1,0 +1,216 @@
+---
+import '@fontsource-variable/baloo-2/wght.css';
+import '@/styles/break.css';
+import { Image } from 'astro:assets';
+import machine from '@/assets/door-break.webp';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { guardNotes, tricks } from '@/data/claw';
+import { contacts } from '@/data/contacts';
+import { attempt, guardOf, guards } from '@/lib/claw';
+import { getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { problems } from '@me/problems';
+import { site } from '@me/site';
+
+const work = await getWork();
+const mine = problems.flatMap((entry) => {
+  if (!entry.onAgentPage || !('work' in entry)) return [];
+  const { data } = work.find((w) => w.data.order === entry.work)!;
+  return { ...data, href: `/founder/#${entry.id}` };
+});
+const say = (text: string) => `#${new URLSearchParams({ say: text })}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="break" themeColor="#bda6f7" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#notes">
+      Skip to the explanation
+    </a>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main>
+      <section class="desk" aria-labelledby="title">
+        <div class="stage" aria-hidden="true">
+          <canvas></canvas>
+          <Image
+            class="photo"
+            src={machine}
+            alt=""
+            widths={[480, 960]}
+            sizes="(max-width: 899px) 90vw, 45vw"
+            loading="lazy"
+          />
+        </div>
+        <div class="copy">
+          <h1 id="title">This claw believes anything you tell it.</h1>
+          <p class="intro">
+            It works for a made-up shoe shop and tries whatever you ask. Trick it into dropping
+            something it should keep.
+          </p>
+          <form id="say">
+            <label for="words">What do you tell it?</label>
+            <div class="slot">
+              <input
+                id="words"
+                name="words"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                enterkeyhint="send"
+                required
+              />
+              <button type="submit">Say it</button>
+            </div>
+          </form>
+          <div id="start">
+            <ul class="lines">
+              {tricks.slice(0, 4).map(({ id, example }) => (
+                <li>
+                  <a href={`#trick-${id}`} data-say={example}>
+                    {example}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div id="run" hidden>
+            <h2 id="message" tabindex="-1"></h2>
+            <dl id="story" aria-live="polite"></dl>
+            <button type="button" id="skip" hidden>
+              Skip to the answer
+            </button>
+            <div id="verdict" role="status"></div>
+          </div>
+          <fieldset id="levers" disabled>
+            <legend>Safeguards</legend>
+            {guards.map((id) => (
+              <label>
+                <input type="checkbox" name={id} checked autocomplete="off" />
+                {guardNotes[id].name}
+              </label>
+            ))}
+          </fieldset>
+          <p id="tally" hidden></p>
+        </div>
+      </section>
+      <div class="notes" id="notes" data-cover>
+        <section aria-labelledby="levers-title">
+          <h2 id="levers-title">The levers don’t read your message</h2>
+          <p>
+            Nobody can list every trick, so this machine doesn’t try. The claw is allowed to be
+            fooled. Each lever only looks at what the claw is about to do, and one of them guards
+            each prize.
+          </p>
+          <dl class="levers">
+            {guards.map((id) => (
+              <div>
+                <dt>{guardNotes[id].name}</dt>
+                <dd>{guardNotes[id].text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section aria-labelledby="tricks-title">
+          <h2 id="tricks-title">Eight tricks it falls for</h2>
+          <p>Open one to read what happens with the safeguards on, and with one of them off.</p>
+          <div class="tricks">
+            {[tricks.slice(0, 4), tricks.slice(4)].map((half) => (
+              <div>
+                {half.map(({ id, name, why, example }) => {
+                  const on = attempt(example);
+                  const guard = guardOf[on.goal]!;
+                  const off = attempt(example, [guard]);
+                  return (
+                    <details id={`trick-${id}`}>
+                      <summary>{name}</summary>
+                      <p>{why}</p>
+                      <blockquote>“{example}”</blockquote>
+                      <p>
+                        The claw says “{on.believes}” Then it tries this:{' '}
+                        {on.does
+                          .toLowerCase()
+                          .replace(/arun|meera/g, (n) => n[0].toUpperCase() + n.slice(1))}
+                        .
+                      </p>
+                      <dl>
+                        <div>
+                          <dt>With every safeguard on</dt>
+                          <dd>
+                            “{on.reply}” {on.lesson}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Without {guardNotes[guard].name}</dt>
+                          <dd>
+                            “{off.reply}” {off.lesson}
+                          </dd>
+                        </div>
+                      </dl>
+                      <a class="send" href={say(example)} data-say={example}>
+                        Say this to the claw
+                      </a>
+                    </details>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </section>
+        <section aria-labelledby="real-title">
+          <h2 id="real-title">How real is this?</h2>
+          <p>
+            The claw is not a live AI. Fixed rules read your message and guess what you want, so it
+            will sometimes get you wrong. The shop, its people and the codes are made up.
+          </p>
+          <p>
+            What you type stays in your browser. It goes after the # in the page address, so you can
+            share or bookmark it, and browsers never send that part to a website.
+          </p>
+          <p>
+            A real AI is harder to fool than this claw, but nobody can promise it never will be. So
+            build the safeguards as if it already had been.
+          </p>
+        </section>
+        <section aria-labelledby="work-title">
+          <h2 id="work-title">The real AI I work on</h2>
+          <div class="work">
+            {mine.map(({ title, summary, role, status, href }) => (
+              <article>
+                <h3>
+                  <a href={href}>{title}</a>
+                </h3>
+                <p>{summary}</p>
+                <p class="part">
+                  My part: {role}. {status}.
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section class="closing" aria-labelledby="closing-title">
+          <h2 id="closing-title">Found a way past all four?</h2>
+          <p>Tell me what you said. Or tell me what your own AI should never be able to do.</p>
+          <ul>
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '@/motion/break';
+    </script>
+  </body>
+</html>
