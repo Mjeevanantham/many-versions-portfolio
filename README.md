@@ -1,17 +1,45 @@
 # One portfolio, many versions
 
-A personal site that asks who is looking, then shows the version made for them. Each version is its own small 3D world, modelled in code. The words are plain HTML, so every page also works with 3D or JavaScript turned off.
+A personal site that asks who is looking, then shows the version made for them.
 
-See it live: [v-jeeva.vercel.app](https://v-jeeva.vercel.app)
+[![The home page asks “Who’s looking?” above six doors, one for each version](public/share/home.jpg)](https://v-jeeva.vercel.app)
 
-| Version       | For                   | The world                                                 |
-| ------------- | --------------------- | --------------------------------------------------------- |
-| `/recruiter/` | People hiring         | A hill railway with a stop for each job, and a résumé     |
-| `/founder/`   | People with a firm    | A pop-up book that opens at the problem they pick         |
-| `/developer/` | Developers            | A repair bench where machines come apart as you scroll    |
-| `/agent/`     | The curious           | A marble run that shows how an AI agent works             |
-| `/ask/`       | People with questions | A telephone switchboard that finds the answer, or refuses |
-| `/explore/`   | Everyone else         | A loom that weaves the page                               |
+**[See it live](https://v-jeeva.vercel.app)**, or go straight to a version:
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/recruiter/"><img src="public/share/recruiter.jpg" alt="A steam train crossing a stone viaduct towards a hill station"></a>
+      <br><b>People hiring</b><br>A hill railway with a stop for each job, and a résumé
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/founder/"><img src="public/share/founder.jpg" alt="A pop-up book open at a paper robot wearing a headset, with people at desks"></a>
+      <br><b>Business owners</b><br>A pop-up book that opens at the problem they pick
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/developer/"><img src="public/share/developer.jpg" alt="A machine pulled apart into its panel, circuit boards and case"></a>
+      <br><b>Developers</b><br>A repair bench where machines come apart as you scroll
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/agent/"><img src="public/share/agent.jpg" alt="A marble run with labelled parts: question, plan, records, limits, write and check"></a>
+      <br><b>The curious</b><br>A marble run that shows how an AI agent works
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/ask/"><img src="public/share/ask.jpg" alt="A green telephone switchboard with two cords plugged in"></a>
+      <br><b>People with questions</b><br>A telephone switchboard that finds the answer, or refuses
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/explore/"><img src="public/share/explore.jpg" alt="A name woven in white thread on a dark blue loom"></a>
+      <br><b>Everyone else</b><br>A loom that weaves the page
+    </td>
+  </tr>
+</table>
+
+Each version is its own small 3D world, modelled in code. The words are plain HTML, so every page also works with 3D or JavaScript turned off.
 
 Built with Astro, TypeScript, three.js, GSAP and Lenis.
 
@@ -27,7 +55,7 @@ pnpm dev
 
 ## Make it yours
 
-Everything about the owner is in `src/me`. This command replaces it with a made-up person, so none of my life ends up on your site:
+Everything about the owner is in `src/me`. This command replaces it with a made-up person, so none of my life ends up on your site. The pictures above go too, until you make your own:
 
 ```sh
 pnpm start-fresh
@@ -47,7 +75,7 @@ Then fill in these files:
 When the words are right:
 
 ```sh
-pnpm remake   # your résumé, home page pictures and share pictures. Takes a minute or two
+pnpm remake   # your résumé, home page pictures, and the pictures above. Takes a minute or two
 pnpm verify
 ```
 
