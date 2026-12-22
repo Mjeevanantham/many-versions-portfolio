@@ -1,1 +1,93 @@
-# many-versions-portfolio
+# One portfolio, many versions
+
+A personal site that asks who is looking, then shows the version made for them. Each version is its own small 3D world, modelled in code. The words are plain HTML, so every page also works with 3D or JavaScript turned off.
+
+See it live: [v-jeeva.vercel.app](https://v-jeeva.vercel.app)
+
+| Version       | For                   | The world                                                 |
+| ------------- | --------------------- | --------------------------------------------------------- |
+| `/recruiter/` | People hiring         | A hill railway with a stop for each job, and a résumé     |
+| `/founder/`   | People with a firm    | A pop-up book that opens at the problem they pick         |
+| `/developer/` | Developers            | A repair bench where machines come apart as you scroll    |
+| `/agent/`     | The curious           | A marble run that shows how an AI agent works             |
+| `/ask/`       | People with questions | A telephone switchboard that finds the answer, or refuses |
+| `/explore/`   | Everyone else         | A loom that weaves the page                               |
+
+Built with Astro, TypeScript, three.js, GSAP and Lenis.
+
+## Start
+
+Needs Node 22.23.4 or later and pnpm 10.
+
+```sh
+pnpm install
+pnpm exec playwright install chromium   # once, for the tests and pictures
+pnpm dev
+```
+
+## Make it yours
+
+Everything about the owner is in `src/me`. This command replaces it with a made-up person, so none of my life ends up on your site:
+
+```sh
+pnpm start-fresh
+```
+
+Then fill in these files:
+
+| File in `src/me`             | What it holds                                               |
+| ---------------------------- | ----------------------------------------------------------- |
+| `site.ts`                    | Name, place, links, degree, skills and results              |
+| `words.ts`                   | Headings and the About paragraphs                           |
+| `roles/`, `work/`            | One file for each job and project                           |
+| `problems.ts`                | The problems on the founder page, and what answers them     |
+| `questions.ts`, `samples.ts` | Switchboard answers about your work, and questions to test  |
+| `pages.ts`                   | Titles and descriptions for search engines and shared links |
+
+When the words are right:
+
+```sh
+pnpm remake   # your résumé, home page pictures and share pictures. Takes a minute or two
+pnpm verify
+```
+
+Good to know:
+
+- The scenes are drawn for two jobs, one degree, three projects and four problems. The build stops if `roles` or `work` holds a different number.
+- The pop-up book and the bench monitor show a help desk, an overview of AI use, a phone agent and a launch. If your work is different, redraw those scenes in `src/gl/book/scenes.ts` and `src/gl/bench/monitor.ts`, or leave those versions out.
+- To leave a version out, remove its entries in `src/data/viewers.ts` and `src/me/pages.ts`, its page in `src/pages` and its tests, then search for links to it.
+
+## Commands
+
+| Command              | What it does                                                       |
+| -------------------- | ------------------------------------------------------------------ |
+| `pnpm verify`        | Everything CI runs: lint, types, private names, build, size, tests |
+| `pnpm remake`        | Remakes the résumé and pictures from the site                      |
+| `pnpm check:launch`  | Lists what is missing before going live                            |
+| `pnpm check:private` | Fails if a private name appears in any file                        |
+
+To protect a name, such as a client's, run `node scripts/check-private.mjs --hash "Name"` and add the result to `scripts/private-names.json`. In a public repository, remember that anyone can test a guess against that list.
+
+## Add a version
+
+1. Add an entry to `src/data/viewers.ts`. The home page lists it from there.
+2. Add the page at `src/pages/<id>.astro`. Use `Head` and `ViewerBar`, and take the words from `src/me`.
+3. Add its title to `src/me/pages.ts`, and its share picture to `scripts/pictures.mjs`.
+4. Add a picture and colours for its door in `src/pages/index.astro` and `src/styles/chooser.css`.
+
+Two engines do the shared work. `src/motion/ride.ts` drives a scene from the scroll position, and `src/motion/live.ts` runs one that answers clicks.
+
+## Look at a specific state
+
+Add these to the address of any 3D version: `?tier=low|medium|high`, `?nogl`. `/explore/` also takes `?progress=0.5`. `?fps` shows the frame rate on screen, for checking a real phone.
+
+## Deploy
+
+Import the repository in Vercel. It detects Astro, and `vercel.json` sets the security headers. Set the live address as `url` in `src/me/site.ts`, or as `PUBLIC_SITE_URL` in the host's settings.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE): use it, change it, sell it. Two things to know:
+
+- What’s in `src/me`, my résumé, and the pictures that show my name are about me. They are here so the site runs, not as a template, so please replace them before you publish.
+- Dependencies keep their own licences. GSAP is free to use but has [its own terms](https://gsap.com/standard-license), and the fonts are under the SIL Open Font Licence.

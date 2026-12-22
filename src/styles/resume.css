@@ -1,0 +1,184 @@
+/* The recruiter page on paper: a one-page résumé. `pnpm resume` saves it as the download. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  :root {
+    --side: 16mm;
+    --when: 35mm;
+    --gap: 12mm;
+    --quiet: #55514a;
+  }
+  html {
+    background: none;
+  }
+  body {
+    font-size: 10pt;
+    font-weight: 400;
+    line-height: 1.42;
+    /* Joined letters can turn into gaps when a hiring system reads the file. */
+    font-variant-ligatures: none;
+    print-color-adjust: exact;
+  }
+  a {
+    text-decoration: none;
+  }
+  .bar,
+  .skip,
+  .stage,
+  .stop,
+  .ride,
+  .end,
+  .web-only,
+  .sheet-head {
+    display: none !important;
+  }
+  .sheet {
+    padding: 0;
+    border: 0;
+  }
+
+  .letterhead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 10mm;
+    padding: 12mm var(--side) 6mm;
+    background: var(--board);
+    font-size: 10.8pt;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .letterhead-name {
+    margin-bottom: 3mm;
+    font-size: 36pt;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 0.95;
+  }
+  .letterhead-job {
+    font-size: 13.5pt;
+    font-weight: 700;
+  }
+  address {
+    display: grid;
+    font-size: 9.4pt;
+    font-style: normal;
+    line-height: 1.55;
+  }
+
+  .sheet section {
+    margin: 0 var(--side);
+    padding: 4.2mm 0;
+  }
+  .sheet section ~ section {
+    display: grid;
+    grid-template-columns: var(--when) minmax(0, 1fr);
+    column-gap: var(--gap);
+    border-top: 0.25mm solid #b9b4a8;
+  }
+  .sheet section.route {
+    display: block;
+    border: 0;
+    padding: 5mm 0 0;
+  }
+  h3 {
+    margin: 0;
+    font-size: 10pt;
+    line-height: 1.42;
+  }
+  .route h3 {
+    margin-bottom: 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 0.25mm solid #b9b4a8;
+  }
+  h4 {
+    font-size: 12.6pt;
+    font-weight: 800;
+  }
+
+  .stops li {
+    grid-template-columns: var(--when) minmax(0, 1fr);
+    gap: var(--gap);
+    padding: 0 0 4.4mm;
+    break-inside: avoid;
+  }
+  .stops li::before,
+  .stops li::after {
+    left: calc(var(--when) + var(--gap) / 2);
+  }
+  .stops li::before {
+    top: 2mm;
+    bottom: -2mm;
+    width: 0.8mm;
+    background: var(--ink);
+  }
+  .stops li::after {
+    top: 0.5mm;
+    width: 4mm;
+    height: 4mm;
+    border: 0.9mm solid var(--ink);
+  }
+  .when {
+    padding-top: 0.5mm;
+    font-size: 9.6pt;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .where {
+    color: var(--quiet);
+    font-weight: 500;
+  }
+  .stops div > p:not(.where) {
+    max-width: none;
+    margin-top: 1.4mm;
+    text-wrap: pretty;
+  }
+
+  .projects {
+    grid-template-columns: 1fr;
+    gap: 2.8mm;
+  }
+  .projects > li {
+    padding: 0;
+    border: 0;
+    break-inside: avoid;
+  }
+  .projects h4 {
+    font-size: 10.8pt;
+    line-height: 1.4;
+  }
+  .projects p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .projects dl {
+    display: block;
+    margin: 0;
+    color: var(--quiet);
+  }
+  .projects dl div,
+  .projects dt,
+  .projects dd {
+    display: inline;
+  }
+  .projects dt {
+    font-weight: 600;
+  }
+  .projects dt::after {
+    content: ': ';
+  }
+  .projects dd::after {
+    content: '. ';
+  }
+  .skills {
+    grid-template-columns: 1fr;
+    gap: 0.8mm;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 32mm 1fr;
+  }
+}

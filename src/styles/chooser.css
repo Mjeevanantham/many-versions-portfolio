@@ -1,0 +1,187 @@
+@import 'tailwindcss/preflight' layer(base);
+
+:root {
+  --board: #ffc917;
+  --mat: #a3b6c4;
+  --vat: #141a3c;
+  --black: #17130a;
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--black);
+  font:
+    480 clamp(1.0625rem, 1rem + 0.3vw, 1.25rem) / 1.4 'Overpass Variable',
+    'Arial',
+    sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: clamp(1.25rem, 4vh, 2.75rem) var(--gutter) clamp(1rem, 3vh, 2rem);
+}
+h1 {
+  font-size: clamp(2.1rem, 1.1rem + 3.6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+header p {
+  max-width: 46rem;
+  margin-top: 0.6rem;
+}
+[data-sound] {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 2px solid currentColor;
+  border-radius: 99px;
+  font-weight: 650;
+  cursor: pointer;
+}
+[data-sound]::after {
+  content: ' off';
+}
+[data-sound][aria-pressed='true'] {
+  background: var(--black);
+  color: #fff;
+}
+[data-sound][aria-pressed='true']::after {
+  content: ' on';
+}
+
+.doors {
+  flex: 1;
+  display: flex;
+}
+.door {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  transition: flex-grow 0.6s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.door:is(:hover, :focus-visible) {
+  flex-grow: 2;
+}
+.door:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: -10px;
+}
+.door-art {
+  flex: 1 1 14rem;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.door-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.door-copy {
+  /* Fixed line width, so words do not reflow while a door widens. */
+  width: min(100%, 24rem);
+  padding: 1.4rem clamp(1rem, 1.6vw, 2rem) clamp(1.5rem, 4vh, 2.75rem);
+}
+.door strong {
+  display: block;
+  font-size: clamp(1.6rem, 1rem + 1.2vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.door span {
+  display: block;
+  text-wrap: pretty;
+  margin-top: 0.5rem;
+}
+.door-recruiter {
+  --ground: var(--board);
+  --ink: var(--black);
+}
+.door-developer {
+  --ground: var(--mat);
+  --ink: #321538;
+}
+.door-agent {
+  --ground: #ff8c32;
+  --ink: #101a4a;
+}
+.door-ask {
+  --ground: #f2a9b7;
+  --ink: #0b2a21;
+}
+.door-explore {
+  --ground: var(--vat);
+  --ink: #f1ead9;
+}
+.door-founder {
+  --ground: #a81a2c;
+  --ink: #fff;
+}
+.note {
+  padding: 0.9rem var(--gutter);
+  font-size: 1rem;
+}
+
+/* Two rows of three, with the words beside each picture. */
+@media (min-width: 800px) {
+  .doors {
+    flex-wrap: wrap;
+  }
+  /* Three to a row. The spare width goes to the door under the pointer. */
+  .door {
+    flex: 1 1 27%;
+    flex-direction: row;
+    min-height: 15rem;
+  }
+  .door-copy {
+    flex: 0 0 17.5vw;
+    padding: clamp(1rem, 1.9vw, 2.2rem) 0.9rem 1.2rem clamp(1rem, 1.9vw, 2.2rem);
+  }
+  .door strong {
+    font-size: clamp(1.2rem, 0.5rem + 1.8vw, 2.4rem);
+  }
+  .door span {
+    font-size: clamp(0.95rem, 0.6rem + 0.7vw, 1.25rem);
+  }
+  .door-art {
+    order: 2;
+    flex: 1 1 0;
+  }
+}
+@media (max-width: 799px) {
+  .doors {
+    flex-direction: column;
+  }
+  .door {
+    flex-direction: row;
+    flex: 1 1 9rem;
+  }
+  .door-art {
+    order: 2;
+    flex: 0 0 40%;
+  }
+  .door-copy {
+    flex: 1;
+    align-self: center;
+    padding: 1.1rem 1rem 1.1rem var(--gutter);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door {
+    transition: none;
+  }
+}

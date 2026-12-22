@@ -1,0 +1,31 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify
+  # Somebody else's copy must build and answer too, with nothing of the first owner left in it.
+  starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: node -p "'OWNER=' + require('./src/me/site.ts').site.shortName" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm start-fresh
+      - run: pnpm check && pnpm build
+      - run: test "$OWNER" = Alex || ! grep -riwl --include=*.html --include=*.txt --include=*.js "$OWNER" dist
+      - run: pnpm exec playwright test tests/ask.spec.ts --project desktop --grep "sample question|next question"

@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Weave from '@/components/Weave.astro';
+import { site } from '@me/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work', ({ data }) => data.caseStudy);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={`${entry.data.title} · ${site.shortName}`} description={entry.data.summary}>
+  <main id="main" class="case">
+    <a href="/explore/#work">Back to work</a>
+    <h1>{entry.data.title}</h1>
+    <div class="case-cloth">
+      <Weave draft={entry.data.draft} />
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+  </main>
+</Base>

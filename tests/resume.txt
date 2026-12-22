@@ -1,0 +1,48 @@
+Jeevanantham M
+Full Stack Developer
+I build AI agents for support and sales, and the tools to govern them. Since 2023 I’ve worked across backend, web and mobile.
+Coimbatore, Tamil Nadu, India
+mjeevanantham04@gmail.com
+v-jeeva.vercel.app
+linkedin.com/in/jeevanantham-dev
+github.com/Mjeevanantham
+Experience and education
+March 2026 to now
+Full Stack Developer
+AIDAS Technologies, Coimbatore
+I lead work on AI assistants and agents. I design the systems, write the code and review other people’s.
+October 2023 to March 2026
+Junior Software Engineer
+Aaludra Technology Solutions
+I joined as an intern and grew into leading frontend and mobile work.
+I built 50+ production APIs for a CRM with 500+ users, designed its role-based access and led its move to production. Query tuning made the busiest APIs about 30% faster.
+I led the frontend of an ERP platform, delivering 10+ screens, and the Flutter team on a food delivery app with live tracking and wallet payments.
+2020 to 2024
+B.Tech, Computer Science and Business Systems
+Bannari Amman Institute of Technology
+AI agents for customer support
+Agents answer customers for many companies from one platform, and each company’s data stays separate. They use a knowledge graph as well as search, so one answer can join facts from several places.
+My part
+Technical architecture and code review
+Built with
+Python, LangChain, Neo4j, Qdrant
+Status
+In development
+AI governance and tracing
+Most companies can’t say which AI tools their people use. This platform finds them, scores the risk, traces activity, and keeps policy and the audit trail in one place.
+My part
+Product and engineering
+Status
+In development
+A voice agent for sales
+An AI agent that speaks with customers for sales and engagement, so a new lead gets a conversation while they’re still interested.
+AI
+Agents and tool calling, Retrieval (RAG), LangChain
+Web and mobile
+Next.js, React, TypeScript, Flutter
+Backend
+Node.js, NestJS, GraphQL, Python, FastAPI
+Data
+PostgreSQL, MongoDB, Neo4j, Qdrant
+Shipping
+Docker, CI/CD, Linux

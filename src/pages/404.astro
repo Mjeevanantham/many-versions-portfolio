@@ -1,0 +1,12 @@
+---
+import Base from '@/layouts/Base.astro';
+import { site } from '@me/site';
+---
+
+<Base title={`Page not found: ${site.shortName}`} hidden>
+  <main id="main" class="case">
+    <h1>Dropped a thread.</h1>
+    <p>This page doesn’t exist.</p>
+    <a href="/">Go to the home page</a>
+  </main>
+</Base>

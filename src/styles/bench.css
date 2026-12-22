@@ -1,0 +1,390 @@
+@import 'tailwindcss/preflight' layer(base);
+
+:root {
+  --mat: #a3b6c4;
+  --ink: #321538;
+  --press: #f2541b;
+  --display: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
+  --text: 'Sofia Sans Variable', system-ui, sans-serif;
+  --gutter: clamp(1.5rem, 4.4vw, 4.5rem);
+}
+html {
+  background: var(--mat);
+  color: var(--ink);
+}
+body {
+  font: 460 clamp(1.125rem, 1.04rem + 0.35vw, 1.3125rem) / 1.5 var(--text);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 780;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.has-bench .stage {
+  opacity: 1;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+}
+/* Lamp light: the bench falls away slightly toward the corners. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 95% 100% at 46% 38%,
+    rgb(255 246 232 / 0.16),
+    transparent 45%,
+    rgb(50 21 56 / 0.17) 115%
+  );
+}
+
+.rail {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem var(--gutter);
+  font-size: 1.0625rem;
+  font-weight: 620;
+}
+.rail :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rail [hidden] {
+  display: none;
+}
+.rail :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.rail .rail-name {
+  font: 780 1.6rem/1 var(--display);
+}
+#menu,
+#menu ul,
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 1.7vw, 1.75rem);
+}
+#menu {
+  position: static;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+.menu-button {
+  display: none !important;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+/* Without 3D the page is a plain column of text on the mat. */
+.step {
+  padding: 3.5rem var(--gutter);
+}
+.copy {
+  max-width: 40rem;
+}
+.step-hero {
+  padding-top: 24vh;
+}
+.step-hero h1 {
+  font-size: clamp(2.6rem, 0.9rem + 5.3vw, 6.2rem);
+  line-height: 0.94;
+}
+.step-hero p {
+  margin-top: 1.4rem;
+}
+.quiet {
+  margin-bottom: 0.8rem;
+  font-size: 1.6rem;
+}
+.say {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 1.1rem + 1.9vw, 3rem);
+  font-weight: 640;
+  line-height: 1.12;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+h3 {
+  font-size: clamp(2.3rem, 1rem + 2.9vw, 3.9rem);
+  line-height: 0.98;
+}
+h3 + p,
+.degree {
+  margin-top: 1.1rem;
+}
+.lead {
+  font-weight: 680;
+}
+.story {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+/* The stages of the agent. The dot beside the current one matches the dots in the scene. */
+.route {
+  margin-top: 1.4rem;
+}
+.route p {
+  font-weight: 680;
+}
+.route ol {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.route li {
+  position: relative;
+  padding: 0.24rem 0 0.24rem 1.55rem;
+  line-height: 1.3;
+}
+.route li::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.5rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.route li.is-on::before {
+  background: #e39a12;
+}
+.step-side dl {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+}
+dt {
+  font-weight: 720;
+}
+
+/* Contact: rocker switches that travel when pressed. */
+.step-contact h2 {
+  font-size: clamp(3rem, 1rem + 6vw, 6.2rem);
+  line-height: 0.95;
+}
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 2rem 0 2.5rem;
+}
+.switches a {
+  display: grid;
+  place-items: center;
+  min-width: 10.5rem;
+  height: 6rem;
+  border-radius: 14px;
+  background: var(--press);
+  color: #230a28;
+  font: 780 2rem/1 var(--display);
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.4),
+    inset 0 -5px 0 rgb(80 14 0 / 0.22),
+    0 12px 0 #8d2a0a,
+    0 14px 0 5px var(--ink),
+    0 28px 26px 2px rgb(50 21 56 / 0.35);
+  transition:
+    translate 0.16s cubic-bezier(0.3, 1.7, 0.5, 1),
+    box-shadow 0.16s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.switches a:active {
+  translate: 0 9px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 0 rgb(80 14 0 / 0.22),
+    0 3px 0 #8d2a0a,
+    0 5px 0 5px var(--ink),
+    0 12px 14px 2px rgb(50 21 56 / 0.3);
+  transition-duration: 0.04s;
+}
+
+/* With 3D the bench stays put and each text holds still while its scene plays. */
+.staged .step {
+  height: 165vh;
+  padding: 0 var(--gutter);
+}
+.staged .step-hero {
+  height: 115vh;
+}
+.staged .step-open {
+  height: 290vh;
+}
+.staged .step-part {
+  height: 245vh;
+}
+.staged .step-contact {
+  height: 100svh;
+}
+.staged .copy {
+  position: sticky;
+  top: calc((100svh - var(--copy, 50svh)) / 2);
+}
+.staged .step-hero .copy {
+  top: calc(100svh - var(--copy, 50svh) - clamp(2rem, 7vh, 4.5rem));
+  /* The step starts at the top of the page, so push the text down to its resting place. */
+  translate: 0;
+}
+.staged .step-hero {
+  padding-top: calc(100svh - var(--hero, 50svh) - clamp(2rem, 7vh, 4.5rem));
+}
+.staged .step-contact .copy {
+  padding-top: 0;
+}
+
+@media (min-width: 800px) {
+  .staged .step-hero .copy {
+    max-width: min(43vw, 44rem);
+  }
+  .staged .step-about .copy {
+    max-width: min(36vw, 36rem);
+  }
+  .staged .step-side .copy {
+    width: min(29vw, 27rem);
+    margin-left: auto;
+  }
+  .staged .step-contact .copy {
+    max-width: min(46vw, 40rem);
+  }
+}
+
+@media (max-width: 1099px) {
+  .menu-button {
+    display: grid !important;
+  }
+  #menu:not(:popover-open) {
+    display: none;
+  }
+  #menu {
+    position: fixed;
+    inset: 3.75rem var(--gutter) auto auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 13rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 12px;
+    background: #e9edee;
+    box-shadow: 0 14px 34px rgb(50 21 56 / 0.35);
+  }
+  #menu ul,
+  .viewer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  #menu :is(a, button) {
+    justify-content: start;
+  }
+}
+@media (max-width: 799px) {
+  h3 {
+    font-size: 2.35rem;
+  }
+  .step-hero h1 {
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+  .staged .copy,
+  .staged .step-hero .copy {
+    top: calc(100svh - var(--copy, 45svh));
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 2.5rem var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
+    max-width: none;
+    background: linear-gradient(transparent, rgb(163 182 196 / 0.94) 2.4rem);
+  }
+  .staged .step-hero {
+    padding-top: calc(100svh - var(--hero, 45svh));
+  }
+  .say {
+    font-size: clamp(1.55rem, 6.6vw, 2.1rem);
+  }
+  h3 + p {
+    margin-top: 0.7rem;
+  }
+  .route {
+    margin-top: 0.8rem;
+  }
+  .route li {
+    padding-block: 0.1rem;
+  }
+  .route li::before {
+    top: 0.36rem;
+  }
+  .step-side dl {
+    margin-top: 0.9rem;
+    gap: 0.35rem;
+  }
+  .step-side dl div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+  }
+  .switches a {
+    min-width: 8.6rem;
+    height: 5.2rem;
+    font-size: 1.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .switches a {
+    transition: none;
+  }
+}

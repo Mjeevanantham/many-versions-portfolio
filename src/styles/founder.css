@@ -1,0 +1,345 @@
+@import 'tailwindcss/preflight' layer(base);
+
+/* A red account book on a mint table. The words are printed on the table beside it. */
+:root {
+  --cloth: #a81a2c;
+  --cloth-deep: #7d0f1f;
+  --table: #9ed6c8;
+  --ink: #17224a;
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+}
+html {
+  background: var(--table);
+}
+body {
+  color: var(--ink);
+  font:
+    440 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem) / 1.5 'Besley Variable',
+    'Rockwell',
+    serif;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.has-world .stage {
+  opacity: 1;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  font-weight: 620;
+}
+.viewer-bar {
+  display: flex;
+  gap: 1.5rem;
+}
+.bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.bar :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[hidden] {
+  display: none !important;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+.stop {
+  padding: 4.5rem var(--gutter) 2rem;
+}
+.copy {
+  max-width: 44rem;
+}
+h1 {
+  font-size: clamp(2.3rem, 1rem + 3.5vw, 4.4rem);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+.stop-hero h2 {
+  margin-top: 1.6rem;
+  font-weight: 680;
+}
+.problems {
+  margin-top: 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+.problems a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgb(23 34 74 / 0.4);
+  font-size: 1.16em;
+  font-weight: 560;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.problems a:hover {
+  color: var(--cloth-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.asked {
+  margin-bottom: 0.6rem;
+  color: var(--cloth-deep);
+  font-weight: 620;
+}
+.entry h2 {
+  font-size: clamp(1.7rem, 1.1rem + 1.75vw, 2.9rem);
+  font-weight: 770;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.entry h2 ~ p {
+  margin-top: 0.8rem;
+}
+dl {
+  margin-top: 1.1rem;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid rgb(23 34 74 / 0.4);
+}
+dt {
+  font-weight: 680;
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 52px;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--cloth);
+  color: #fff;
+  font-weight: 660;
+}
+.button:hover {
+  background: var(--cloth-deep);
+}
+
+/* With 3D, each stop holds still beside the book while its scene plays. */
+.staged .stop {
+  height: 215vh;
+  padding: 0 var(--gutter);
+}
+.staged .entry {
+  margin-top: 30vh;
+}
+.staged .stop-hero {
+  height: 125vh;
+  padding-top: calc((100svh - var(--copy, 60svh)) / 2);
+}
+.staged .copy {
+  position: sticky;
+  top: calc((100svh - var(--copy, 60svh)) / 2);
+  width: min(32vw, 32rem);
+}
+.staged .stop-hero .copy {
+  width: min(44vw, 42rem);
+}
+
+/* The back cover: red cloth with three rows of white thread down the spine. */
+.back-cover {
+  position: relative;
+  padding: clamp(3rem, 9vh, 6rem) var(--gutter) 5rem calc(var(--gutter) + 3.5rem);
+  background-color: var(--cloth);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px);
+  color: #fff;
+}
+.back-cover :focus-visible {
+  outline-color: #fff;
+}
+.back-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 1rem;
+  width: 2.2rem;
+  background-image: repeating-linear-gradient(0deg, #fff 0 16px, transparent 16px 25px);
+  mask:
+    linear-gradient(#000 0 0) left / 3px 100% no-repeat,
+    linear-gradient(#000 0 0) center / 3px 100% no-repeat,
+    linear-gradient(#000 0 0) right / 3px 100% no-repeat;
+}
+.way {
+  max-width: 26ch;
+  font-size: clamp(1.7rem, 1.1rem + 2.2vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+}
+.after,
+.contact {
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+}
+:is(.after, .contact) h2 {
+  font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.4rem);
+  font-weight: 740;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+table {
+  width: 100%;
+  margin-top: 1.25rem;
+  text-align: left;
+}
+thead {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+tbody tr {
+  border-top: 1px solid rgb(255 255 255 / 0.45);
+}
+tbody :is(td, th) {
+  padding: 0.85rem 1.5rem 0.85rem 0;
+  font-weight: inherit;
+}
+tbody th {
+  font-weight: 680;
+}
+.contact p {
+  margin-top: 0.7rem;
+}
+.contact ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+}
+.contact a {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0.4rem 1.4rem;
+  border: 2px solid #fff;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.contact li:first-child a,
+.contact a:hover {
+  background: #fff;
+  color: var(--cloth-deep);
+}
+
+@media (max-width: 799px) {
+  body {
+    font-size: 1rem;
+  }
+  .bar {
+    gap: 0;
+    justify-content: space-between;
+    padding-block: 0.15rem;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 8vw, 2.9rem);
+  }
+  .stop-hero h2 {
+    margin-top: 0.8rem;
+  }
+  .problems a {
+    min-height: 2.9rem;
+    padding-block: 0.35rem;
+    font-size: 1.05em;
+  }
+  .staged .copy,
+  .staged .stop-hero .copy {
+    top: calc(100svh - var(--copy, 50svh));
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 1.2rem var(--gutter) 0;
+    background: linear-gradient(transparent, var(--table) 1.2rem);
+    padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+  }
+  .staged .stop-hero {
+    padding-top: calc(100svh - var(--copy, 50svh));
+  }
+  .asked {
+    margin-bottom: 0.3rem;
+  }
+  .entry h2 ~ p {
+    margin-top: 0.5rem;
+    line-height: 1.4;
+  }
+  dl {
+    margin-top: 0.6rem;
+  }
+  dl div {
+    padding: 0.25rem 0;
+  }
+  .button {
+    min-height: 48px;
+    margin-top: 0.6rem;
+  }
+  .back-cover {
+    padding-left: calc(var(--gutter) + 1.6rem);
+  }
+  .back-cover::before {
+    left: 0.6rem;
+    width: 1.2rem;
+    background-size: auto;
+  }
+  tbody tr {
+    display: grid;
+    padding: 0.8rem 0;
+  }
+  tbody :is(td, th) {
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+}

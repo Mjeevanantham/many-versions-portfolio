@@ -1,0 +1,23 @@
+---
+import type { ComponentProps } from 'astro/types';
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource-variable/martian-mono/wght.css';
+// Tamil name, off for now: import '@fontsource-variable/anek-tamil/wght.css';
+import '@/styles/global.css';
+import Head from '@/components/Head.astro';
+type Props = Omit<ComponentProps<typeof Head>, 'themeColor'>;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head {...Astro.props} themeColor="#141A3C" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

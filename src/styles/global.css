@@ -1,0 +1,615 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-vat: #141a3c;
+  --color-vat-deep: #0b0f26;
+  --color-cotton: #edeff2;
+  --color-arakku: #b3123f;
+  --color-zari: #e3ae2b;
+  --color-leaf: #1f7a5c;
+  --font-display: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
+  --font-tamil: 'Anek Tamil Variable', 'Noto Sans Tamil', sans-serif;
+}
+
+:root {
+  --vat: var(--color-vat);
+  --vat-deep: var(--color-vat-deep);
+  --cotton: var(--color-cotton);
+  --arakku: var(--color-arakku);
+  --zari: var(--color-zari);
+  --leaf: var(--color-leaf);
+  --edge: 5.5rem;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+
+@layer base {
+  html {
+    background: var(--vat);
+    color: var(--cotton);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font: 400 clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem) / 1.6 var(--font-text);
+  }
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 640;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    color: var(--zari);
+  }
+  :focus-visible {
+    outline: 3px solid var(--zari);
+    outline-offset: 4px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.label {
+  font: 400 0.75rem/1.5 var(--font-mono);
+}
+.skip {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  padding: 0.75rem 1rem;
+  background: var(--zari);
+  color: var(--vat-deep);
+  transform: translateY(-110%);
+}
+.skip:focus {
+  transform: none;
+  color: var(--vat-deep);
+}
+
+/* The selvedge: the finished edge that runs the length of the cloth. */
+.selvedge {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  width: var(--edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 0;
+  background: var(--vat-deep);
+  font: 400 0.75rem/1.2 var(--font-mono);
+}
+.selvedge a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.selvedge-name {
+  font: 700 1.05rem/1 var(--font-display);
+}
+.selvedge a[aria-current] {
+  color: var(--zari);
+}
+.selvedge-foot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.selvedge-meta {
+  min-height: 1.5rem;
+  padding: 0 0.4rem;
+  text-align: center;
+  font: 400 0.65rem/1.35 var(--font-mono);
+  color: var(--cotton);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.selvedge-meta[data-active='true'] {
+  color: var(--zari);
+}
+.selvedge-meta:empty {
+  display: none;
+}
+.selvedge button {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+.selvedge button:hover {
+  color: var(--zari);
+}
+
+/* Fixed WebGL stage behind Hero, About, and Roles tapestries. */
+.loom-backdrop {
+  position: fixed;
+  z-index: 0;
+  inset: 0 0 0 var(--edge);
+  pointer-events: none;
+}
+#loom {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+  margin-left: var(--edge);
+}
+
+.hero-stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  touch-action: pan-y;
+  /* Without WebGL the warp is still there, drawn flat. */
+  background: repeating-linear-gradient(90deg, #35406f 0 2px, transparent 2px 11px);
+}
+.has-loom .hero-stage {
+  background: none;
+}
+.hero-copy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: min(46rem, 100%);
+  padding: 2rem var(--gutter) 2.25rem;
+  background: var(--vat-deep);
+  pointer-events: none;
+}
+.hero-copy h1 {
+  font-size: clamp(2rem, 1.3rem + 2.9vw, 3.75rem);
+}
+.hero-copy p {
+  margin-top: 1rem;
+}
+
+.cloth {
+  position: relative;
+}
+.chapter {
+  padding: clamp(5rem, 12vw, 10rem) var(--gutter) 0;
+}
+.chapter:last-child {
+  padding-bottom: clamp(5rem, 12vw, 10rem);
+}
+
+/* About sits over the live 35-degree raked loom cloth. */
+#about {
+  min-height: 100svh;
+  padding-top: clamp(1.5rem, 4.5vh, 4rem);
+  padding-bottom: clamp(1.75rem, 5vh, 4.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.has-loom #about .chapter-head {
+  background: var(--vat-deep);
+  padding: 0.85rem 1.4rem;
+  margin-bottom: clamp(1.1rem, 2.8vh, 2.25rem);
+}
+#about .chapter-head h2 {
+  font-size: clamp(2.25rem, min(1.2rem + 7vw, 12.5vh), 7.25rem);
+}
+.about-frame {
+  --shuttle-y: 1.5rem;
+  --shuttle-x: 0%;
+  --shuttle-on: 0;
+  position: relative;
+  max-width: 41rem;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem) clamp(1.15rem, 2.8vw, 2.35rem);
+  background: var(--vat-deep);
+  border-left: 3px solid var(--arakku);
+}
+@media (min-width: 640px) {
+  .about-frame {
+    max-width: min(35rem, 74%);
+  }
+}
+@media (min-width: 1100px) {
+  .about-frame {
+    max-width: min(41rem, 58%);
+  }
+}
+.shuttle-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--shuttle-y);
+  height: 2px;
+  pointer-events: none;
+  opacity: var(--shuttle-on);
+}
+.shuttle-weft {
+  position: absolute;
+  inset: 0;
+  background: var(--arakku);
+  transform-origin: var(--shuttle-origin, left) center;
+  transform: scaleX(var(--shuttle-fill, 0));
+}
+.shuttle-car {
+  position: absolute;
+  top: -4px;
+  left: var(--shuttle-x);
+  width: 22px;
+  height: 10px;
+  margin-left: -11px;
+  background: var(--zari);
+  clip-path: polygon(0 50%, 24% 0, 76% 0, 100% 50%, 76% 100%, 24% 100%);
+}
+.has-loom .shuttle-car {
+  display: none;
+}
+.about-visual,
+.about-line-mask,
+.about-line {
+  display: block;
+}
+.about-line-mask {
+  overflow: clip;
+}
+.about-line {
+  will-change: transform;
+}
+
+/* Roles keeps a transparent cloth lane for 3D tapestries; Work and Contact cover the canvas. */
+#roles {
+  padding-bottom: clamp(5rem, 10vw, 8rem);
+}
+#work,
+#contact {
+  background: var(--vat);
+}
+
+.chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+.chapter-head h2 {
+  font-size: clamp(2.35rem, 1.2rem + 7.2vw, 8rem);
+  font-stretch: 130%;
+}
+.punchcard {
+  height: clamp(2.65rem, 6.5vw, 6rem);
+  max-width: 100%;
+  flex: none;
+}
+.prose {
+  max-width: 38rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.roles {
+  display: grid;
+  gap: clamp(4rem, 9vw, 8rem);
+}
+.role {
+  min-height: min(72svh, 36rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: 'art copy';
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: end;
+}
+.role:nth-child(even) {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-areas: 'copy art';
+}
+.role .tapestry {
+  grid-area: art;
+}
+.role-copy {
+  grid-area: copy;
+}
+.role-period {
+  color: var(--zari);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.role-place {
+  color: #c8cfe8;
+}
+.role-story {
+  max-width: 34rem;
+  margin-top: 1.15rem;
+}
+.role-story > * + * {
+  margin-top: 0.85em;
+}
+.roles-degree {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid #2a3362;
+  font-size: 0.9375rem;
+  color: #c8cfe8;
+}
+.tapestry {
+  position: relative;
+  height: clamp(16rem, 34vw, 27rem);
+}
+.tapestry-jacquard {
+  aspect-ratio: 4 / 5;
+  height: auto;
+  width: min(100%, 22.5rem);
+  justify-self: center;
+}
+.tapestry-still {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  image-rendering: pixelated;
+  background: var(--vat-deep);
+}
+.has-loom:not(.is-reduced-motion) .tapestry-jacquard.is-3d-ready .tapestry-still {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html:not(.has-loom):not(.is-reduced-motion):not(.is-motion-paused) .tapestry-jacquard {
+  clip-path: inset(var(--weave-clip, 0%) 0 0 0);
+}
+.role:nth-child(3) .tapestry {
+  --thread: #7f8bc4;
+}
+h3 {
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 3rem);
+  margin: 0.6rem 0 1rem;
+}
+
+.bolts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.bolt-stage {
+  position: sticky;
+  top: 12svh;
+  height: 76svh;
+}
+.bolt {
+  position: absolute;
+  inset: 0;
+}
+.bolt:nth-child(2) {
+  --thread: #8fd0b8;
+}
+.bolt:nth-child(3),
+.project:nth-child(3) .bolt-inline {
+  --thread: var(--zari);
+}
+.bolt-inline {
+  display: none;
+  height: 12rem;
+  margin-bottom: 1.5rem;
+}
+.project {
+  min-height: 84svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.project dl {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.project dl > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+}
+.project dt {
+  color: #aeb6da;
+}
+
+.treadles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+.treadles a {
+  display: grid;
+  place-items: end start;
+  height: 9rem;
+  padding: 1rem;
+  background: var(--cotton);
+  color: var(--vat-deep);
+  font: 600 1.4rem/1 var(--font-display);
+  text-decoration: none;
+  box-shadow: 0 10px 0 #8d95b5;
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s;
+}
+.treadles a:hover {
+  color: var(--vat-deep);
+}
+.treadles a:active {
+  transform: translateY(8px);
+  box-shadow: 0 2px 0 #8d95b5;
+}
+footer {
+  padding: 3rem var(--gutter);
+  background: var(--vat-deep);
+}
+.case {
+  margin: 0;
+  min-height: 100svh;
+  padding: 4rem var(--gutter);
+}
+.case h1 {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  margin: 2rem 0;
+}
+.case-cloth {
+  height: 40svh;
+  margin-bottom: 3rem;
+}
+
+@media (max-width: 800px) {
+  .selvedge {
+    inset: auto 0 0;
+    width: auto;
+    flex-direction: row;
+    padding: 0 1rem env(safe-area-inset-bottom);
+    /* Not quite solid: Chromium can skip the wrong strip of the loom behind a solid bar. */
+    opacity: 0.999;
+  }
+  .selvedge ul {
+    display: flex;
+    gap: 0.9rem;
+  }
+  .selvedge-foot {
+    width: auto;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+  .selvedge-meta {
+    position: fixed;
+    top: 0.75rem;
+    right: var(--gutter);
+    min-height: 0;
+    padding: 0.3rem 0.55rem;
+    background: var(--vat-deep);
+    pointer-events: none;
+  }
+  html:not([data-loader='stringing']) .selvedge-meta {
+    display: none;
+  }
+  .selvedge button {
+    width: auto;
+  }
+  .loom-backdrop {
+    inset: 0;
+  }
+  main,
+  footer {
+    margin-left: 0;
+  }
+  /* The loom sits above the words here, so no threads are hidden. */
+  .hero-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hero-copy {
+    position: relative;
+    max-width: none;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  #about {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  footer {
+    padding-bottom: 7rem;
+  }
+  .role,
+  .role:nth-child(even),
+  .bolts {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'art'
+      'copy';
+  }
+  .tapestry-jacquard {
+    width: min(100%, 18.5rem);
+    justify-self: start;
+  }
+  .bolt-stage {
+    display: none;
+  }
+  .bolt-inline {
+    display: block;
+  }
+  .project {
+    min-height: 0;
+    margin-bottom: 4rem;
+  }
+  .project dl > div {
+    grid-template-columns: 6.5rem 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .selvedge {
+    padding: 0 0.65rem env(safe-area-inset-bottom);
+    font-size: 0.6875rem;
+  }
+  .selvedge ul {
+    gap: 0.55rem;
+  }
+  .selvedge-name {
+    display: none !important;
+  }
+}
+
+/* Shared by every version: sound switch and the way back to the chooser. */
+.viewer-bar {
+  position: fixed;
+  z-index: 21;
+  top: 0;
+  right: 0;
+  display: flex;
+  background: var(--vat-deep);
+  font: 400 0.75rem/1.2 var(--font-mono);
+}
+.viewer-bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.viewer-bar :is(a, button):hover {
+  color: var(--zari);
+}
+.viewer-bar button::after {
+  content: '\00a0off';
+}
+.viewer-bar button[aria-pressed='true']::after {
+  content: '\00a0on';
+}
+.viewer-bar button[hidden] {
+  display: none;
+}
+html[data-loader='stringing'] .viewer-bar {
+  visibility: hidden;
+}

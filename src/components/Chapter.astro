@@ -1,0 +1,16 @@
+---
+import PunchCard from './PunchCard.astro';
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<section class="chapter" id={id} aria-labelledby={`${id}-title`} data-chapter={title}>
+  <header class="chapter-head">
+    <h2 id={`${id}-title`}>{title}</h2>
+    <PunchCard text={title} />
+  </header>
+  <slot />
+</section>

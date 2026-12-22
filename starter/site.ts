@@ -1,0 +1,53 @@
+/** Who the site is about. Empty links are not shown. */
+export const site = {
+  /** The live address, for search engines and shared links. PUBLIC_SITE_URL overrides it. */
+  url: 'https://example.com',
+  name: 'Alex Example',
+  /** Used in headings, and woven into the loom. */
+  shortName: 'Alex',
+  /** Read as “… in Rivertown”, and by search engines. */
+  job: 'Software developer',
+  city: 'Rivertown',
+  region: 'Westshire, United Kingdom',
+  /** Two-letter country code, for search engines. */
+  country: 'GB',
+  /** The line under the heading on the home page. */
+  tagline: 'I build software that answers customers, and I look after it once it’s live.',
+  description:
+    'Alex is a software developer in Rivertown. This is a made-up person: replace every word in src/me with your own.',
+  pitch:
+    'I build software that answers customers, and I look after it once it’s live. This is a made-up person, so change me.',
+  email: 'alex@example.com',
+  /** Made from the recruiter page by `pnpm remake`. */
+  resume: '/Alex-Example-resume.pdf',
+  links: {
+    LinkedIn: 'https://www.linkedin.com/in/example',
+    GitHub: 'https://github.com/example',
+  } as Record<string, string>,
+};
+
+export const degree = {
+  title: 'BSc, Computer Science',
+  place: 'Rivertown University',
+  /** What the railway station board has room for. */
+  sign: 'Rivertown Uni',
+  period: '2018 to 2021',
+};
+
+/** What working together is like. */
+export const way =
+  'I like small steps and plain words. You see something working every week, and you can always ask me why it works that way.';
+
+/** Tools used in the work described on this site. */
+export const skills = [
+  { area: 'Web', tools: ['TypeScript', 'React', 'Astro'] },
+  { area: 'Backend', tools: ['Python', 'Node.js'] },
+  { area: 'Data', tools: ['PostgreSQL'] },
+  { area: 'Shipping', tools: ['Docker', 'Linux'] },
+];
+
+/** Numbers you can stand behind. The first one is also what the flip clock counts to, up to 99. */
+export const results = [
+  { value: '12', what: 'made-up services built' },
+  { value: '3', what: 'made-up teams helped' },
+];

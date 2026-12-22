@@ -1,0 +1,167 @@
+---
+import Base from '@/layouts/Base.astro';
+import Chapter from '@/components/Chapter.astro';
+import Weave from '@/components/Weave.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { contacts } from '@/data/contacts';
+import { degree, site } from '@me/site';
+import { getStories, getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { words } from '@me/words';
+
+const roles = await getStories();
+const work = await getWork();
+const chapters = ['About', 'Roles', 'Work', ...(contacts.length ? ['Contact'] : [])];
+---
+
+<Base page="explore" jsonLd={person(Astro.site)}>
+  <ViewerBar />
+  <nav class="selvedge" aria-label="Chapters">
+    <a class="selvedge-name" href="#top" title="Back to top">
+      {/* Tamil name, off for now: {site.nameTamil} */}
+      {site.shortName}
+    </a>
+    <ul>
+      {chapters.map((name) => (
+        <li>
+          <a href={`#${name.toLowerCase()}`}>{name}</a>
+        </li>
+      ))}
+    </ul>
+    <div class="selvedge-foot">
+      <p class="selvedge-meta" id="selvedge-meta" aria-hidden="true"></p>
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+    </div>
+  </nav>
+
+  <div class="loom-backdrop" aria-hidden="true">
+    <canvas id="loom" data-name={site.shortName} aria-hidden="true"></canvas>
+  </div>
+
+  <main id="main">
+    <div class="hero" id="top">
+      <div class="hero-stage">
+        <div class="hero-copy">
+          <h1>{words.explore.title}</h1>
+          <p>
+            {site.job} in {site.city}, {site.region}.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cloth">
+      <Chapter id="about" title="About">
+        <div class="about-frame" data-about-frame>
+          <div class="shuttle-track" aria-hidden="true">
+            <span class="shuttle-weft"></span>
+            <span class="shuttle-car"></span>
+          </div>
+          <div class="prose about-prose" data-about-prose>
+            {words.explore.about.map((text) => (
+              <p>{text}</p>
+            ))}
+          </div>
+        </div>
+      </Chapter>
+
+      <Chapter id="roles" title="Roles">
+        <ol class="roles">
+          {roles.map(({ hasBody, Content, ...data }) => (
+            <li class="role" data-role-period={data.period}>
+              {data.tapestry ? (
+                <div class="tapestry tapestry-jacquard" data-tapestry={data.tapestry}>
+                  <img
+                    class="tapestry-still"
+                    src={`/tapestries/${data.tapestry}.png`}
+                    width="160"
+                    height="200"
+                    alt={data.tapestryAlt ?? `${data.title} woven tapestry`}
+                    decoding="async"
+                  />
+                </div>
+              ) : (
+                <div class="tapestry" data-weave-in>
+                  <Weave draft={data.draft} />
+                </div>
+              )}
+              <div class="role-copy">
+                <p class="label role-period">{data.period}</p>
+                <h3>{data.title}</h3>
+                <p class="role-place">{data.place}</p>
+                {hasBody && (
+                  <div class="role-story">
+                    <Content />
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="roles-degree">
+          {degree.title}, {degree.place}, {degree.period}.
+        </p>
+      </Chapter>
+
+      <Chapter id="work" title="Work">
+        <div class="bolts">
+          <div class="bolt-stage" aria-hidden="true">
+            {work.map(({ data }) => (
+              <div class="bolt">
+                <Weave draft={data.draft} />
+              </div>
+            ))}
+          </div>
+          <div class="projects">
+            {work.map(({ id, data }) => (
+              <article class="project">
+                <div class="bolt-inline" aria-hidden="true">
+                  <Weave draft={data.draft} />
+                </div>
+                {data.status && <p class="label">{data.status}</p>}
+                <h3>{data.title}</h3>
+                <p>{data.summary}</p>
+                <dl>
+                  {data.role && (
+                    <div>
+                      <dt>My part</dt>
+                      <dd>{data.role}</dd>
+                    </div>
+                  )}
+                  {data.stack.length > 0 && (
+                    <div>
+                      <dt>Built with</dt>
+                      <dd>{data.stack.join(', ')}</dd>
+                    </div>
+                  )}
+                </dl>
+                {data.caseStudy && <a href={`/work/${id}/`}>Read the case study</a>}
+              </article>
+            ))}
+          </div>
+        </div>
+      </Chapter>
+
+      {contacts.length > 0 && (
+        <Chapter id="contact" title="Contact">
+          <ul class="treadles">
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </Chapter>
+      )}
+    </div>
+  </main>
+
+  <footer class="label">End of bolt. Woven in {site.city}.</footer>
+  <script>
+    import '@/motion/main';
+    import { attachSound } from '@/audio/sound';
+    attachSound({ tune: { root: 196, beat: 0.36, wave: 'triangle', density: 0.5 }, ticks: 110 });
+  </script>
+</Base>

@@ -1,0 +1,152 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@/styles/ask.css';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { askLines, refuse } from '@/data/ask';
+import { samples } from '@/data/ask-samples';
+import { contacts } from '@/data/contacts';
+import { site, skills } from '@me/site';
+import { viewers } from '@/data/viewers';
+import { getRoles, getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { openers } from '@me/questions';
+
+const work = await getWork();
+const lines = askLines(await getRoles(), work, viewers.length, samples.length);
+const starters = openers.map((id) => lines.find((line) => line.id === id)!);
+const usedIn = (tool: string) =>
+  work.filter(({ data }) => data.stack.includes(tool)).map(({ data }) => data.title);
+const facts = (line: (typeof lines)[number]) =>
+  Object.entries(line.facts ?? {}).filter(([, fact]) => fact);
+
+/** Everything the search needs. The words it shows come from the directory further down. */
+const search = {
+  lines: lines.map((line) => ({
+    id: line.id,
+    label: line.label,
+    asks: [line.question, ...line.also],
+    answer: [...line.answer, ...facts(line).map(([, fact]) => fact)].join(' '),
+    next: line.next,
+  })),
+  tools: skills.flatMap(({ area, tools }) =>
+    tools.map((name) => ({ name, area, usedIn: usedIn(name) })),
+  ),
+  refuse,
+  email: site.email,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="ask" themeColor="#f2a9b7" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#directory">
+      Skip to every question and answer
+    </a>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main>
+      <section class="desk" aria-labelledby="title">
+        <div class="stage" aria-hidden="true">
+          <canvas></canvas>
+        </div>
+        <div class="copy">
+          <h1 id="title">
+            I’m {site.shortName}.
+            <br />
+            Ask me something.
+          </h1>
+          <form id="ask">
+            <label for="question">Your question about my work</label>
+            <div class="slip">
+              <input
+                id="question"
+                name="question"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                enterkeyhint="go"
+                required
+              />
+              <button type="submit">Ask</button>
+            </div>
+          </form>
+          <div id="start">
+            <h2>Or start with one of these</h2>
+            <ul class="asks">
+              {starters.map(({ id, question }) => (
+                <li>
+                  <a href={`#line-${id}`} data-ask={question}>
+                    {question}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div id="reply" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="directory" id="directory" aria-labelledby="directory-title" data-cover>
+        <h2 id="directory-title">Every line on this board</h2>
+        <div class="listing">
+          {lines.map((line) => (
+            <article id={`line-${line.id}`}>
+              <h3>{line.question}</h3>
+              <div class="said">
+                {line.answer.map((text) => (
+                  <p>{text}</p>
+                ))}
+                {facts(line).length > 0 && (
+                  <dl>
+                    {facts(line).map(([name, fact]) => (
+                      <div>
+                        <dt>{name}</dt>
+                        <dd>{fact}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {line.links && (
+                  <ul class="links">
+                    {line.links.map(({ label, href }) => (
+                      <li>
+                        <a href={href}>{label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {!line.from.href.startsWith('#') && (
+                <p class="from">
+                  From <a href={line.from.href}>{line.from.label}</a>
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+        <div class="closing">
+          <h2>Not on the board?</h2>
+          <p>Ask me yourself.</p>
+          <ul class="links">
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </main>
+    <script is:inline type="application/json" id="lines" set:html={JSON.stringify(search)} />
+    <script>
+      import '@/motion/ask';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,409 @@
+@import 'tailwindcss/preflight' layer(base);
+
+:root {
+  --board: #ffc917;
+  --ink: #17130a;
+  --rail: #a3182b;
+  --sky: #a9cfe2;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --when: 15rem;
+}
+html {
+  background: linear-gradient(#8fb9d6, #ffe3c2) fixed;
+}
+body {
+  color: var(--ink);
+  font:
+    460 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem) / 1.5 'Overpass Variable',
+    'Arial',
+    sans-serif;
+}
+a {
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--rail);
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.has-world .stage {
+  opacity: 1;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  font-weight: 650;
+}
+.viewer-bar {
+  display: flex;
+  gap: 1.5rem;
+}
+.bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.bar :is(a, button):hover {
+  text-decoration: underline;
+}
+.bar [hidden] {
+  display: none;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+.ride {
+  display: none;
+}
+.stop {
+  padding: 6rem var(--gutter) 3rem;
+}
+h1 {
+  font-size: clamp(2.6rem, 1rem + 5.6vw, 6.4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.pitch {
+  max-width: 44rem;
+  margin-top: 0.4rem;
+}
+.now {
+  margin-top: 0.8rem;
+  font-size: 1.25em;
+  font-weight: 620;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.stop .contact {
+  margin-top: 1.5rem;
+}
+.contact a,
+.sheet-actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0.4rem 1.2rem 0.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 650;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.contact li:first-child a,
+.download {
+  background: var(--board);
+}
+.contact a:hover,
+.sheet-actions > :hover {
+  background: var(--ink);
+  color: #fff;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* With 3D, the train climbs behind the text and each stop holds still. */
+.staged .ride {
+  display: block;
+}
+.staged .stop {
+  height: 200vh;
+  padding: 0 var(--gutter);
+}
+/* Open track between stops, so the ride itself is seen. */
+.staged .ride .stop {
+  margin-top: 70vh;
+}
+.staged .stop-hero {
+  height: 135vh;
+  padding-top: clamp(4rem, 9vh, 6.5rem);
+}
+.staged .copy {
+  position: sticky;
+  top: calc((100svh - var(--copy, 40svh)) / 2);
+}
+.staged .stop-hero .copy {
+  top: clamp(4rem, 9vh, 6.5rem);
+}
+
+/* Each stop's text is a card ticket, clipped once at the top. */
+.ticket {
+  width: min(33vw, 28rem);
+  padding: 1.5rem 1.75rem 1.6rem;
+  background: #fff;
+  border-top: 14px solid var(--board);
+  mask: radial-gradient(circle 13px at calc(100% - 2.6rem) 0, #0000 98%, #000);
+}
+.staged .ride .stop:nth-child(odd) .ticket {
+  margin-left: auto;
+}
+.ticket-when {
+  font-weight: 650;
+}
+.ticket-title {
+  margin-top: 0.35rem;
+  font-size: clamp(1.7rem, 1rem + 1.7vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ticket-place {
+  margin-top: 0.5rem;
+  font-weight: 650;
+}
+.ticket-story {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+.ticket-products {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ticket-facts {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+.ticket-facts li {
+  display: grid;
+  grid-template-columns: 5.2rem 1fr;
+  align-items: baseline;
+  line-height: 1.3;
+}
+.ticket-facts b {
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+/* The one-page version: everything, newest first, ready to print. */
+.sheet {
+  position: relative;
+  padding: clamp(2.5rem, 7vh, 4.5rem) max(var(--gutter), (100% - 78rem) / 2) 4rem;
+  background: #fff;
+  border-top: 14px solid var(--board);
+}
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+h2 {
+  font-size: clamp(2.1rem, 1.4rem + 2.4vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+h3 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.6rem, 1.4rem + 0.7vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+h4 {
+  font-size: 1.3em;
+  font-weight: 760;
+  line-height: 1.2;
+}
+.sheet section {
+  margin-top: 3.25rem;
+}
+.letterhead {
+  display: none;
+}
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+.results li {
+  line-height: 1.35;
+}
+.results b {
+  display: block;
+  font-size: clamp(2.4rem, 1.6rem + 2vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Roles as stops on one line, newest first. */
+.stops li {
+  display: grid;
+  grid-template-columns: var(--when) minmax(0, 1fr);
+  gap: 3.5rem;
+  position: relative;
+  padding-bottom: 1.9rem;
+}
+.stops li::before,
+.stops li::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--when) + 1.75rem);
+  translate: -50%;
+}
+.stops li::before {
+  top: 0.8rem;
+  bottom: -0.8rem;
+  width: 6px;
+  background: var(--rail);
+}
+.stops li:last-child::before {
+  display: none;
+}
+.stops li::after {
+  top: 0.35rem;
+  width: 22px;
+  height: 22px;
+  border: 5px solid var(--rail);
+  border-radius: 50%;
+  background: #fff;
+}
+.stops li:first-child::after {
+  background: var(--board);
+}
+.when {
+  text-wrap: balance;
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.where {
+  font-weight: 600;
+}
+.stops div > p:not(.where) {
+  max-width: 62ch;
+  margin-top: 0.6rem;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+.projects > li {
+  padding-top: 1rem;
+  border-top: 6px solid var(--board);
+}
+.projects p {
+  margin-top: 0.6rem;
+}
+.projects dl {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+dt {
+  font-weight: 700;
+}
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.25rem 2.5rem;
+}
+
+@media (max-width: 860px) {
+  .projects {
+    grid-template-columns: 1fr;
+  }
+  .results {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 799px) {
+  .bar {
+    gap: 0;
+    justify-content: space-between;
+    background: #fff;
+    padding-block: 0.15rem;
+  }
+  .staged .copy,
+  .staged .stop-hero .copy,
+  .staged .ride .stop:nth-child(odd) .ticket {
+    top: calc(100svh - var(--copy, 45svh));
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 1.4rem var(--gutter) max(1.4rem, env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 12px solid var(--board);
+    /* A ticket like the others. A plain solid card this tall makes Chromium skip the wrong half of
+       the canvas behind it. */
+    mask: radial-gradient(circle 13px at calc(100% - 2.6rem) 0, #0000 98%, #000);
+  }
+  .staged .stop-hero {
+    padding-top: calc(100svh - var(--copy, 45svh));
+  }
+}
+@media (max-width: 700px) {
+  .stops li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+    padding-left: 2.5rem;
+  }
+  .stops li::before,
+  .stops li::after {
+    left: 0.7rem;
+  }
+  .when {
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+}

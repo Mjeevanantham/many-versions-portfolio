@@ -1,0 +1,179 @@
+---
+import '@fontsource-variable/sofia-sans';
+import '@fontsource-variable/sofia-sans-condensed';
+// Tamil name, off for now: import '@fontsource-variable/anek-tamil/wght.css';
+import '@/styles/bench.css';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { agentSteps } from '@/data/agent';
+import { contacts } from '@/data/contacts';
+import { degree, results, site } from '@me/site';
+import { getStories, getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { words } from '@me/words';
+
+const roles = await getStories();
+const work = await getWork();
+/** Camera positions in src/gl/bench/Stage.ts, one for each paragraph. */
+const views = ['driver', 'parts', 'board', 'trays'];
+const about = words.developer.about.map((text, i) => ({ text, view: views[i] }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="developer" themeColor="#A3B6C4" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <div class="stage" aria-hidden="true">
+      <canvas
+        id="bench"
+        data-count={Math.min(99, parseInt(results[0].value.replace(/\D/g, '')) || 0)}
+      ></canvas>
+    </div>
+    <header class="rail">
+      <a class="rail-name" href="#top" title="Back to top">
+        {/* Tamil name, off for now: {site.nameTamil} */}
+        {site.shortName}
+      </a>
+      <button type="button" class="menu-button" popovertarget="menu">
+        Menu
+      </button>
+      <div id="menu" popover>
+        <nav aria-label="Chapters">
+          <ul>
+            {['About', 'Roles', 'Work', 'Contact'].map((name) => (
+              <li>
+                <a href={`#${name.toLowerCase()}`}>{name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+          Pause motion
+        </button>
+        <ViewerBar />
+      </div>
+    </header>
+    <main id="main">
+      <div class="step step-hero" id="top" data-view="hero">
+        <div class="copy">
+          <h1>{words.developer.title}</h1>
+          <p>
+            {site.job} in {site.city}, {site.region}.
+          </p>
+        </div>
+      </div>
+      <section id="about" aria-labelledby="about-title">
+        {about.map(({ view, text }, i) => (
+          <div class="step step-about" data-view={view}>
+            <div class="copy">
+              {i === 0 && (
+                <h2 id="about-title" class="quiet">
+                  About
+                </h2>
+              )}
+              <p class="say">{text}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+      <section id="roles" aria-labelledby="roles-title">
+        <h2 id="roles-title" class="sr-only">
+          Roles
+        </h2>
+        {roles.map(({ title, place, period, hasBody, Content }, i) => (
+          <div
+            class:list={['step', 'step-side', i === 0 ? 'step-open' : 'step-part']}
+            data-view={['router', 'clock'][i]}
+          >
+            <div class="copy">
+              <h3>{title}</h3>
+              <p class="lead">{place}</p>
+              <p>{period}</p>
+              {hasBody && (
+                <div class="story">
+                  <Content />
+                </div>
+              )}
+              {i === 0 && (
+                <div class="route" data-route>
+                  <p id="route-title">Open the box to follow an agent at work.</p>
+                  <ol aria-labelledby="route-title">
+                    {agentSteps.map((step) => (
+                      <li>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        <div class="step step-side step-part" data-view="torch">
+          <div class="copy">
+            <h3>{degree.title}</h3>
+            <p class="lead">{degree.place}</p>
+            <p>{degree.period}</p>
+          </div>
+        </div>
+      </section>
+      <section id="work" aria-labelledby="work-title">
+        <h2 id="work-title" class="sr-only">
+          Work
+        </h2>
+        {work.map(({ data }, i) => (
+          <div class="step step-side" data-view="monitor" data-project={i}>
+            <div class="copy">
+              <h3>{data.title}</h3>
+              <p>{data.summary}</p>
+              <dl>
+                {data.role && (
+                  <div>
+                    <dt>My part</dt>
+                    <dd>{data.role}</dd>
+                  </div>
+                )}
+                {data.stack.length > 0 && (
+                  <div>
+                    <dt>Built with</dt>
+                    <dd>{data.stack.join(', ')}</dd>
+                  </div>
+                )}
+                {data.status && (
+                  <div>
+                    <dt>Status</dt>
+                    <dd>{data.status}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </div>
+        ))}
+      </section>
+      <section
+        id="contact"
+        class="step step-contact"
+        data-view="spares"
+        aria-labelledby="contact-title"
+      >
+        <div class="copy">
+          <h2 id="contact-title">Contact</h2>
+          <ul class="switches">
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+          <footer>End of bench. Assembled in {site.city}.</footer>
+        </div>
+      </section>
+    </main>
+    <script>
+      import '@/motion/bench';
+    </script>
+  </body>
+</html>

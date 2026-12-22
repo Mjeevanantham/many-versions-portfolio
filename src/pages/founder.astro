@@ -1,0 +1,128 @@
+---
+import '@fontsource-variable/besley/wght.css';
+import '@/styles/founder.css';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { contacts } from '@/data/contacts';
+import { site, way } from '@me/site';
+import { getRoles, getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { problems } from '@me/problems';
+
+const roles = await getRoles();
+const work = await getWork();
+
+const entries = problems.map((entry) => {
+  const { id, problem } = entry;
+  if ('work' in entry) {
+    const { data } = work.find((w) => w.data.order === entry.work)!;
+    const { title, summary, role, stack, status } = data;
+    const facts = { 'My part': role, 'Built with': stack.join(', '), Status: status };
+    return { id, problem, title, summary, facts };
+  }
+  const { data } = roles.find((r) => r.data.order === entry.role)!;
+  const facts = { 'My role': data.title, Dates: data.period };
+  return { id, problem, title: entry.title, summary: entry.summary, facts };
+});
+const mail = (subject: string) =>
+  `mailto:${site.email}?subject=${encodeURIComponent(subject.replace(/\.$/, ''))}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="founder" themeColor="#9ed6c8" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <div class="stage" aria-hidden="true">
+      <canvas data-name={site.shortName}></canvas>
+    </div>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main id="main">
+      <section class="stop stop-hero" data-stop aria-labelledby="title">
+        <div class="copy">
+          <h1 id="title">I’m {site.shortName}. What’s slowing your business down?</h1>
+          <h2 id="problems-title">Pick the one that sounds like you</h2>
+          <ul class="problems" aria-labelledby="problems-title">
+            {entries.map(({ id, problem }) => (
+              <li>
+                <a href={`#${id}`}>{problem}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      {entries.map((entry) => (
+        <section class="stop entry" id={entry.id} data-stop aria-labelledby={`${entry.id}-title`}>
+          <div class="copy">
+            <p class="asked">{entry.problem}</p>
+            <h2 id={`${entry.id}-title`}>{entry.title}</h2>
+            <p>{entry.summary}</p>
+            <dl>
+              {Object.entries(entry.facts)
+                .filter(([, fact]) => fact)
+                .map(([name, fact]) => (
+                  <div>
+                    <dt>{name}</dt>
+                    <dd>{fact}</dd>
+                  </div>
+                ))}
+            </dl>
+            <a class="button" href={mail(entry.problem)}>
+              Email me about this
+            </a>
+          </div>
+        </section>
+      ))}
+      <div class="back-cover" data-cover>
+        <p class="way">{way}</p>
+        <section class="after" aria-labelledby="roles-title">
+          <h2 id="roles-title">Where I’ve worked</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Dates</th>
+                <th scope="col">Role</th>
+                <th scope="col">Company</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roles.map(({ data }) => (
+                <tr>
+                  <td>{data.period}</td>
+                  <th scope="row">
+                    {data.title}
+                    {data.began && <small>{data.began}</small>}
+                  </th>
+                  <td>{data.place}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <section class="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title">Is it something else?</h2>
+          <p>Tell me what’s going wrong in a line or two. You don’t need a plan first.</p>
+          <ul>
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '@/motion/founder';
+    </script>
+  </body>
+</html>

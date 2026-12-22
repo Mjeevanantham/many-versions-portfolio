@@ -1,0 +1,29 @@
+---
+import { encode } from '@/lib/punchcard';
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const columns = encode(text);
+const step = 10;
+---
+
+<svg
+  class="punchcard"
+  aria-hidden="true"
+  data-text={text.toUpperCase()}
+  viewBox={`0 0 ${columns.length * step + 12} ${8 * step + 12}`}
+>
+  <path d={`M0 0H${columns.length * step + 4}l8 8V${8 * step + 12}H0z`} fill="var(--cotton)"></path>
+  {columns.flatMap((bits, x) =>
+    bits.map((hole, y) => (
+      <circle
+        cx={x * step + 11}
+        cy={y * step + 11}
+        r={hole ? 3.2 : 0.8}
+        fill={hole ? 'var(--vat-deep)' : 'var(--vat)'}
+        opacity={hole ? 1 : 0.35}
+      />
+    )),
+  )}
+</svg>

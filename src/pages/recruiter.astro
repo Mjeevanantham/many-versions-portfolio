@@ -1,0 +1,238 @@
+---
+import '@fontsource-variable/overpass/wght.css';
+// Tamil name, off for now: import '@fontsource-variable/anek-tamil/wght.css';
+import '@/styles/recruiter.css';
+import '@/styles/resume.css';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { contacts } from '@/data/contacts';
+import { degree, results, site, skills } from '@me/site';
+import { getStories, getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { words } from '@me/words';
+
+const roles = await getStories();
+const work = await getWork();
+/** Web addresses as people write them on paper. */
+const plain = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '');
+/** A station board only has room for the first word of the name. */
+const board = (place: string) => place.split(' ')[0];
+/** The ride climbs from the first stop to today. The page below it lists the newest first. */
+const line = [
+  { ...degree, board: degree.period, facts: [] },
+  {
+    ...roles[1],
+    place: [roles[1].place, roles[1].began].filter(Boolean).join('. '),
+    sign: board(roles[1].place),
+    board: roles[1].period,
+    facts: results,
+  },
+  { ...roles[0], sign: board(roles[0].place), board: roles[0].period, facts: [] },
+  {
+    title: 'What I’m building now',
+    sign: 'Now building',
+    board: words.building,
+    facts: [],
+    products: work.map(({ data }) => data.title),
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="recruiter" themeColor="#8fb9d6" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#sheet">
+      Skip to the one-page version
+    </a>
+    <div class="stage" aria-hidden="true">
+      <canvas></canvas>
+    </div>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main>
+      <section class="stop stop-hero" data-stop data-sign={site.name} data-line={site.city}>
+        <div class="copy">
+          <h1>{site.name}</h1>
+          <p class="now">
+            {roles[0].title} at {roles[0].place}
+          </p>
+          <p class="pitch">{site.pitch}</p>
+          <ul class="contact">
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+            <li>
+              <a href={site.resume} download>
+                Résumé (PDF)
+              </a>
+            </li>
+            <li>
+              <a href="#sheet">One-page version</a>
+            </li>
+          </ul>
+        </div>
+      </section>
+      {/* The page below holds all of this too, so screen readers and print skip the ride. */}
+      <div class="ride" aria-hidden="true">
+        {line.map(({ title, sign, board, facts, ...rest }) => (
+          <div class="stop" data-stop data-sign={sign} data-line={board}>
+            <div class="copy ticket">
+              {'period' in rest && <p class="ticket-when">{rest.period}</p>}
+              <p class="ticket-title">{title}</p>
+              {'place' in rest && <p class="ticket-place">{rest.place}</p>}
+              {'products' in rest && (
+                <ol class="ticket-products">
+                  {rest.products?.map((name) => (
+                    <li>{name}</li>
+                  ))}
+                </ol>
+              )}
+              {facts.length > 0 ? (
+                <ul class="ticket-facts">
+                  {facts.map(({ value, what }) => (
+                    <li>
+                      <b>{value}</b> {what}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                'Content' in rest &&
+                rest.hasBody && (
+                  <div class="ticket-story">
+                    <rest.Content />
+                  </div>
+                )
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="sheet" id="sheet" data-cover>
+        <div class="sheet-head">
+          <h2>Everything on one page</h2>
+          <div class="sheet-actions">
+            <a class="download" href={site.resume} download>
+              Download résumé (PDF)
+            </a>
+            <button type="button" id="print" hidden>
+              Print this page
+            </button>
+          </div>
+        </div>
+        {/* Printing this page gives the résumé. This is its heading, and shows only on paper. */}
+        <div class="letterhead">
+          <div>
+            <p class="letterhead-name">{site.name}</p>
+            <p class="letterhead-job">{roles[0].title}</p>
+            <p>{site.pitch}</p>
+          </div>
+          <address>
+            <span>
+              {site.city}, {site.region}
+            </span>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            {[site.url, ...Object.values(site.links)].filter(Boolean).map((href) => (
+              <a href={href}>{plain(href)}</a>
+            ))}
+          </address>
+        </div>
+        <section class="web-only" aria-labelledby="results">
+          <h3 id="results">Results</h3>
+          <ul class="results">
+            {results.map(({ value, what }) => (
+              <li>
+                <b>{value}</b> {what}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section class="route" aria-labelledby="roles">
+          <h3 id="roles">Experience and education</h3>
+          <ol class="stops">
+            {roles.map(({ title, place, period, hasBody, Content }) => (
+              <li>
+                <p class="when">{period}</p>
+                <div>
+                  <h4>{title}</h4>
+                  <p class="where">{place}</p>
+                  {hasBody && <Content />}
+                </div>
+              </li>
+            ))}
+            <li>
+              <p class="when">{degree.period}</p>
+              <div>
+                <h4>{degree.title}</h4>
+                <p class="where">{degree.place}</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section aria-labelledby="work">
+          <h3 id="work">Projects</h3>
+          <ul class="projects">
+            {work.map(({ data }) => (
+              <li>
+                <h4>{data.title}</h4>
+                <p>{data.summary}</p>
+                <dl>
+                  {data.role && (
+                    <div>
+                      <dt>My part</dt>
+                      <dd>{data.role}</dd>
+                    </div>
+                  )}
+                  {data.stack.length > 0 && (
+                    <div>
+                      <dt>Built with</dt>
+                      <dd>{data.stack.join(', ')}</dd>
+                    </div>
+                  )}
+                  {data.status && (
+                    <div>
+                      <dt>Status</dt>
+                      <dd>{data.status}</dd>
+                    </div>
+                  )}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="skills">
+          <h3 id="skills">Skills and tools</h3>
+          <dl class="skills">
+            {skills.map(({ area, tools }) => (
+              <div>
+                <dt>{area}</dt>
+                <dd>{tools.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section class="end" aria-labelledby="contact">
+          <h3 id="contact">Contact</h3>
+          <ul class="contact">
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '@/motion/recruiter';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,359 @@
+@import 'tailwindcss/preflight' layer(base);
+
+/* A green telephone switchboard against a pink wall. Answers are set like a phone directory. */
+:root {
+  --wall: #f2a9b7;
+  --green: #0f5540;
+  --ink: #0b2a21;
+  --cord: #b3121f;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+}
+html {
+  background: var(--wall);
+}
+body {
+  color: var(--ink);
+  font:
+    450 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem) / 1.45 'Bricolage Grotesque Variable',
+    'Arial',
+    sans-serif;
+}
+a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  font-weight: 620;
+}
+.viewer-bar {
+  display: flex;
+  gap: 1.5rem;
+}
+.bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bar :is(a, button):hover {
+  text-decoration: underline;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+
+.desk {
+  display: flow-root;
+  position: relative;
+}
+/* Room for the board is kept from the start, so the text never jumps when it arrives. */
+@media (scripting: enabled) {
+  html:not(.plain) .desk {
+    min-height: 100svh;
+  }
+}
+@media (scripting: none) {
+  form {
+    display: none;
+  }
+}
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.has-world .stage {
+  opacity: 1;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+}
+.copy {
+  position: relative;
+  width: min(100%, 45rem);
+  padding: clamp(4.5rem, 13vh, 8rem) var(--gutter) 3rem;
+}
+@media (scripting: enabled) and (min-width: 900px) {
+  html:not(.plain) .copy {
+    width: 41%;
+    padding-right: 0;
+  }
+  /* The board stays in view beside a long answer. */
+  html:not(.plain) .stage {
+    position: sticky;
+    top: 0;
+    margin-bottom: -100svh;
+  }
+}
+h1 {
+  font-size: clamp(2.1rem, 0.5rem + 3.4vw, 4.6rem);
+  font-weight: 760;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+form {
+  margin-top: 1.75rem;
+}
+label {
+  font-weight: 620;
+}
+.slip {
+  display: flex;
+  margin-top: 0.4rem;
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+.slip:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.slip input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 1rem;
+  font-size: 1.15em;
+  outline: none;
+}
+.slip button {
+  padding: 0 1.6rem;
+  background: var(--green);
+  color: #fff;
+  font-weight: 680;
+  cursor: pointer;
+}
+.slip button:hover {
+  background: var(--ink);
+}
+#start {
+  margin-top: 1.75rem;
+}
+.asked #start {
+  display: none;
+}
+#start h2,
+.more h3 {
+  font-weight: 620;
+}
+.asks a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgb(11 42 33 / 0.45);
+  font-size: 1.1em;
+  font-weight: 560;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.asks a:hover {
+  text-decoration: underline;
+}
+
+.missed {
+  margin-top: 1.4rem;
+  font-weight: 620;
+}
+.answer {
+  margin-top: 1.75rem;
+}
+.answer h2 {
+  font-size: clamp(1.55rem, 1.2rem + 1.1vw, 2.2rem);
+  font-weight: 720;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.answer p,
+.answer dl,
+.answer .links {
+  margin-top: 0.6rem;
+  max-width: 36rem;
+}
+dl {
+  display: grid;
+  gap: 0.15rem;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 8.2rem 1fr;
+}
+dt {
+  font-weight: 650;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.4rem;
+}
+.links a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  margin-top: 1rem;
+  padding: 0 1.3rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--cord);
+}
+.more,
+.working {
+  margin-top: 1.6rem;
+}
+.working summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 620;
+  cursor: pointer;
+}
+.working ol {
+  margin-top: 0.6rem;
+}
+.working li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid rgb(11 42 33 / 0.45);
+}
+.working b {
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+.working .connected :is(span, b) {
+  font-weight: 720;
+}
+.working small {
+  grid-column: 1 / -1;
+  font-size: 0.92em;
+}
+
+/* Everything the board knows, for readers who would rather look than ask. */
+.directory {
+  position: relative;
+  padding: clamp(2.5rem, 7vh, 5rem) var(--gutter) 4rem;
+  background: #fff;
+}
+.directory > h2,
+.closing h2 {
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3.4rem);
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.listing {
+  margin-top: 2rem;
+  columns: 21rem;
+  column-gap: 2.5rem;
+  column-rule: 1px solid var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+article {
+  break-inside: avoid;
+  padding-bottom: 1.5rem;
+  scroll-margin-top: 2rem;
+}
+article:target h3 {
+  color: var(--cord);
+}
+h3 {
+  font-size: 1.12em;
+  font-weight: 720;
+  line-height: 1.25;
+}
+article .said > * + * {
+  margin-top: 0.4rem;
+}
+article dl div {
+  grid-template-columns: 7rem 1fr;
+}
+.closing {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 3px solid var(--ink);
+}
+.closing p {
+  margin-top: 0.5rem;
+}
+
+@media (scripting: enabled) and (max-width: 899px) {
+  html:not(.plain) .bar {
+    justify-content: space-between;
+    padding-block: 0.15rem;
+  }
+  html:not(.plain) .stage {
+    top: 3rem;
+    height: 41svh;
+  }
+  html:not(.plain) .copy {
+    /* A margin, not padding, so taps still reach the board above. */
+    margin-top: calc(41svh + 3.9rem);
+    padding-top: 0;
+  }
+  form {
+    margin-top: 1rem;
+  }
+  /* Once a question is asked, its answer matters more than the greeting. */
+  html:not(.plain).asked :is(h1, label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .asked form {
+    margin-top: 0;
+  }
+  .asked .answer {
+    margin-top: 1.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+}

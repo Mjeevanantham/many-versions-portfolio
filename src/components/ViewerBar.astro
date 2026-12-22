@@ -1,0 +1,16 @@
+---
+/** The way back to the chooser, plus the sound switch. Every version carries it. */
+interface Props {
+  sound?: boolean;
+}
+const { sound = true } = Astro.props;
+---
+
+<nav class="viewer-bar" aria-label="Site version">
+  {sound && (
+    <button type="button" data-sound aria-pressed="false" hidden>
+      Sound
+    </button>
+  )}
+  <a href="/#choose">Switch view</a>
+</nav>

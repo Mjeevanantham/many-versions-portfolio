@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/overpass/wght.css';
+import '@/styles/chooser.css';
+import { Image } from 'astro:assets';
+import Head from '@/components/Head.astro';
+import run from '@/assets/door-agent.webp';
+import board from '@/assets/door-ask.webp';
+import bench from '@/assets/door-developer.webp';
+import loom from '@/assets/door-explore.webp';
+import book from '@/assets/door-founder.webp';
+import train from '@/assets/door-recruiter.webp';
+import { site } from '@me/site';
+import { viewers } from '@/data/viewers';
+import { person } from '@/lib/person';
+
+const art = {
+  recruiter: train,
+  founder: book,
+  developer: bench,
+  agent: run,
+  ask: board,
+  explore: loom,
+};
+const paths = Object.fromEntries(viewers.map(({ id }) => [`data-${id}`, `/${id}/`]));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head themeColor="#ffffff" jsonLd={person(Astro.site)} />
+    <script is:inline src="/remember.js" {...paths}></script>
+  </head>
+  <body id="choose">
+    <header>
+      <div>
+        <h1>I’m {site.shortName}. Who’s looking?</h1>
+        <p>{site.tagline}</p>
+      </div>
+      <button type="button" data-sound aria-pressed="false" hidden>
+        Sound
+      </button>
+    </header>
+    <main class="doors">
+      {viewers.map(({ id, title, line }) => (
+        <a class={`door door-${id}`} href={`/${id}/`} data-viewer={id}>
+          <div class="door-art" aria-hidden="true">
+            <Image
+              src={art[id]}
+              alt=""
+              widths={[480, 960]}
+              sizes="(max-width: 799px) 45vw, 50vw"
+              loading="eager"
+            />
+          </div>
+          <div class="door-copy">
+            <strong>{title}</strong>
+            <span>{line}</span>
+          </div>
+        </a>
+      ))}
+    </main>
+    <footer class="note">
+      This device remembers your pick. “Switch view” brings you back here.
+    </footer>
+    <script>
+      import { attachSound } from '@/audio/sound';
+      attachSound({ tune: { root: 220, beat: 0.42, wave: 'sine', density: 0.4 } });
+      document.querySelectorAll<HTMLAnchorElement>('[data-viewer]').forEach((door) =>
+        door.addEventListener('click', () => {
+          try {
+            localStorage.setItem('viewer', door.dataset.viewer!);
+          } catch {
+            // Storage is blocked: the chooser simply shows again next time.
+          }
+          // So the Back button returns to the chooser instead of bouncing forward again.
+          history.replaceState(null, '', '#choose');
+        }),
+      );
+    </script>
+  </body>
+</html>

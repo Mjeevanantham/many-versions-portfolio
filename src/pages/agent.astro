@@ -1,0 +1,173 @@
+---
+import '@fontsource-variable/gabarito/wght.css';
+import '@/styles/agent.css';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { agentSteps, partNotes } from '@/data/agent';
+import { contacts } from '@/data/contacts';
+import { site } from '@me/site';
+import { cases, parts, runAgent } from '@/lib/agent';
+import { getWork } from '@/lib/content';
+import { person } from '@/lib/person';
+import { problems } from '@me/problems';
+
+const work = await getWork();
+const mine = problems.flatMap((entry) => {
+  if (!entry.onAgentPage || !('work' in entry)) return [];
+  const { data } = work.find((w) => w.data.order === entry.work)!;
+  return { ...data, href: `/founder/#${entry.id}` };
+});
+const endings = {
+  right: 'The customer gets a good reply.',
+  person: 'A person takes over.',
+  wrong: 'The customer gets a bad reply.',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="agent" themeColor="#ff8c32" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#notes">
+      Skip to the explanation
+    </a>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main>
+      <section class="desk" aria-labelledby="title">
+        <div class="stage" aria-hidden="true">
+          <canvas></canvas>
+        </div>
+        <div class="copy">
+          <div id="start">
+            <h1 id="title">Watch an AI agent answer a customer.</h1>
+            <p class="intro">
+              The marble is a message to a made-up shoe shop. Pick one and follow it down.
+            </p>
+            <ul class="picks">
+              {cases.map(({ id, question }) => (
+                <li>
+                  <a href={`#written-${id}`} data-run={id}>
+                    {question}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div id="run" hidden>
+            <p class="moves">
+              <button type="button" id="back">
+                Pick another message
+              </button>
+              <button type="button" id="skip" hidden>
+                Skip to the end
+              </button>
+            </p>
+            <h1 id="message" tabindex="-1"></h1>
+            <fieldset>
+              <legend>Parts of the agent</legend>
+              {parts.map((id) => (
+                <label>
+                  <input type="checkbox" name={id} checked />
+                  {partNotes[id].name}
+                </label>
+              ))}
+            </fieldset>
+            <ol id="steps"></ol>
+            <div id="verdict" role="status"></div>
+          </div>
+        </div>
+      </section>
+      <div class="notes" id="notes" data-cover>
+        <section id="parts" aria-labelledby="parts-title">
+          <h2 id="parts-title">What each part is for</h2>
+          <p>{agentSteps.join(' ')}</p>
+          <dl class="parts">
+            {parts.map((id) => (
+              <div>
+                <dt>{partNotes[id].name}</dt>
+                <dd>{partNotes[id].text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section aria-labelledby="real-title">
+          <h2 id="real-title">How real is this?</h2>
+          <p>
+            It’s a small working model made for this page, not a live AI. The steps follow fixed
+            rules, and the shop, people and orders are made up. One first answer is wrong on
+            purpose, so you can see the check catch it.
+          </p>
+        </section>
+        <section aria-labelledby="work-title">
+          <h2 id="work-title">The real ones I work on</h2>
+          <div class="work">
+            {mine.map(({ title, summary, role, status, href }) => (
+              <article>
+                <h3>
+                  <a href={href}>{title}</a>
+                </h3>
+                <p>{summary}</p>
+                <p class="part">
+                  My part: {role}. {status}.
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section aria-labelledby="written-title">
+          <h2 id="written-title">Every run, written out</h2>
+          {cases.map((job) => {
+            const run = runAgent(job);
+            return (
+              <details id={`written-${job.id}`}>
+                <summary>{job.question}</summary>
+                <ol>
+                  {run.steps.slice(1).map(({ title, text }) => (
+                    <li>
+                      <b>{title}.</b> {text}
+                    </li>
+                  ))}
+                </ol>
+                <p>{run.lesson}</p>
+                <dl>
+                  {parts.map((id) => {
+                    const { outcome, lesson } = runAgent(job, [id]);
+                    return (
+                      <div>
+                        <dt>Without {partNotes[id].name}</dt>
+                        <dd>
+                          {endings[outcome]} {lesson}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </details>
+            );
+          })}
+        </section>
+        <section class="closing" aria-labelledby="closing-title">
+          <h2 id="closing-title">Need one of these?</h2>
+          <p>Tell me what your customers keep asking.</p>
+          <ul>
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '@/motion/agent';
+    </script>
+  </body>
+</html>

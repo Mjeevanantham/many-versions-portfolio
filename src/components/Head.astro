@@ -1,0 +1,36 @@
+---
+import { pages, type PageId } from '@me/pages';
+import { site } from '@me/site';
+interface Props {
+  /** Fills in the title, description and share picture. */
+  page?: PageId;
+  title?: string;
+  description?: string;
+  themeColor: string;
+  jsonLd?: Record<string, unknown>;
+  /** Keeps the page out of search results. */
+  hidden?: boolean;
+}
+const { page = 'home', themeColor, jsonLd, hidden } = Astro.props;
+const { title = pages[page].title, description = pages[page].description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={new URL(`/share/${page}.jpg`, Astro.site).href} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={pages[page].picture} />
+<meta name="twitter:card" content="summary_large_image" />
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

@@ -1,0 +1,37 @@
+---
+import { drafts, type Draft } from '@/lib/drafts';
+interface Props {
+  draft: Draft;
+  weft?: string;
+}
+const { draft, weft = 'var(--arakku)' } = Astro.props;
+// One full repeat of every draft fits in 80 threads (twill 4, satin 5, herringbone 16).
+const size = draft === 'satin' ? 5 : 16;
+const cell = 6;
+const over = drafts[draft];
+let path = '';
+for (let p = 0; p < size; p++)
+  for (let w = 0; w < size; w++)
+    if (over(w, p)) path += `M${w * cell + 0.5} ${p * cell}h${cell - 1}v${cell}h-${cell - 1}z`;
+const id = `weave-${draft}-${Math.random().toString(36).slice(2, 8)}`;
+const repeat = size * cell;
+---
+
+<svg class="weave" aria-hidden="true" width="100%" height="100%">
+  <defs>
+    <pattern id={id} width={repeat} height={repeat} patternUnits="userSpaceOnUse">
+      <rect width={repeat} height={repeat} fill={weft}></rect>
+      {Array.from({ length: size }, (_, i) => (
+        <rect
+          y={i * cell + cell - 1}
+          width={repeat}
+          height="1"
+          fill="var(--vat-deep)"
+          opacity=".35"
+        />
+      ))}
+      <path d={path} fill="var(--thread, var(--cotton))"></path>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>
