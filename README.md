@@ -1,6 +1,6 @@
-# One portfolio, many versions
+# Eachfolio
 
-A personal site that asks who is looking, then shows the version made for them.
+One portfolio, with a version for each visitor. It asks who is looking, then shows the 3D world made for them.
 
 [![CI](https://github.com/Mjeevanantham/many-versions-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Mjeevanantham/many-versions-portfolio/actions/workflows/ci.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-14204f)](LICENSE)
