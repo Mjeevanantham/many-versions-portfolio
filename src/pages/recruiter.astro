@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import '@fontsource-variable/overpass/wght.css';
 // Tamil name, off for now: import '@fontsource-variable/anek-tamil/wght.css';
 import '@/styles/recruiter.css';
@@ -6,13 +7,29 @@ import '@/styles/resume.css';
 import Head from '@/components/Head.astro';
 import ViewerBar from '@/components/ViewerBar.astro';
 import { contacts } from '@/data/contacts';
-import { degree, results, site, skills } from '@me/site';
+import { award, certificates, degree, results, site, skills } from '@me/site';
 import { getStories, getWork } from '@/lib/content';
 import { person } from '@/lib/person';
 import { words } from '@me/words';
 
 const roles = await getStories();
 const work = await getWork();
+/** The front of the award, printed on the glass in the scene. */
+const [plate] = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../me/award.webp', { eager: true }),
+);
+/** The certificates on the notice stand, in the order of their file names. */
+const papers = Object.entries(
+  import.meta.glob<{ default: ImageMetadata }>('../me/certificate-*.webp', { eager: true }),
+)
+  .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+  .map(([, picture]) => picture.default.src);
+if (papers.length !== certificates.length)
+  throw new Error(
+    `src/me/site.ts lists ${certificates.length} certificates, but src/me has ${papers.length} pictures named certificate-1.webp and so on.`,
+  );
+const named = certificates.map(({ title, note }) => (note ? `${title} (${note})` : title));
+
 /** Web addresses as people write them on paper. */
 const plain = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '');
 /** A station board only has room for the first word of the name. */
@@ -28,6 +45,26 @@ const line = [
     facts: results,
   },
   { ...roles[0], sign: board(roles[0].place), board: roles[0].period, facts: [] },
+  ...(award && plate
+    ? [
+        {
+          title: award.title,
+          place: `${award.kind}, ${award.from}`,
+          facts: [],
+          award: plate.default.src,
+        },
+      ]
+    : []),
+  ...(papers.length
+    ? [
+        {
+          title: papers.length > 1 ? 'Certificates of appreciation' : 'Certificate of appreciation',
+          facts: [],
+          products: named,
+          certificates: papers.join(' '),
+        },
+      ]
+    : []),
   {
     title: 'What I’m building now',
     sign: 'Now building',
@@ -83,8 +120,15 @@ const line = [
       </section>
       {/* The page below holds all of this too, so screen readers and print skip the ride. */}
       <div class="ride" aria-hidden="true">
-        {line.map(({ title, sign, board, facts, ...rest }) => (
-          <div class="stop" data-stop data-sign={sign} data-line={board}>
+        {line.map(({ title, facts, ...rest }) => (
+          <div
+            class="stop"
+            data-stop
+            data-sign={'sign' in rest ? rest.sign : undefined}
+            data-line={'board' in rest ? rest.board : undefined}
+            data-award={'award' in rest ? rest.award : undefined}
+            data-certificates={'certificates' in rest ? rest.certificates : undefined}
+          >
             <div class="copy ticket">
               {'period' in rest && <p class="ticket-when">{rest.period}</p>}
               <p class="ticket-title">{title}</p>
@@ -158,13 +202,23 @@ const line = [
         <section class="route" aria-labelledby="roles">
           <h3 id="roles">Experience and education</h3>
           <ol class="stops">
-            {roles.map(({ title, place, period, hasBody, Content }) => (
+            {roles.map(({ title, place, period, hasBody, Content }, i) => (
               <li>
                 <p class="when">{period}</p>
                 <div>
                   <h4>{title}</h4>
                   <p class="where">{place}</p>
                   {hasBody && <Content />}
+                  {award && i === 0 && (
+                    <p>
+                      <b>{award.kind}:</b> {award.title}
+                    </p>
+                  )}
+                  {named.length > 0 && i === 0 && (
+                    <p>
+                      <b>Certificates of appreciation:</b> {named.join(', ')}
+                    </p>
+                  )}
                 </div>
               </li>
             ))}

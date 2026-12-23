@@ -37,6 +37,19 @@ export const degree = {
   period: '2020 to 2024',
 };
 
+/**
+ * An award from your current job. It stands at that job's station on the recruiter page.
+ * `award.webp`, beside this file, is the front of it. Use undefined if you have none.
+ */
+export const award: { title: string; kind: string; from: string } | undefined = undefined;
+
+/**
+ * Certificates from your current job. They stand beside the award, on a stand that turns.
+ * Their pictures are `certificate-1.webp`, `certificate-2.webp` and so on, beside this file and in
+ * this order. Use an empty list if you have none.
+ */
+export const certificates: { title: string; note?: string }[] = [];
+
 /** What working together is like. */
 export const way =
   'I design the system, write the code, and join the meeting about what it should cost. You talk to the person who builds it.';

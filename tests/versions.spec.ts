@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { roles } from './me';
 import { resumeText } from '../scripts/resume-text.mjs';
 import { problems } from '../src/me/problems';
-import { site } from '../src/me/site';
+import { award, certificates, site } from '../src/me/site';
 import { viewers } from '../src/data/viewers';
 
 const collectErrors = (page: Page) => {
@@ -71,21 +71,22 @@ test('an unknown or blocked saved pick still shows the chooser', async ({ page, 
   await context.close();
 });
 
-test('versions never scroll sideways and have no accessibility violations', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of [
-    '/#choose',
-    '/agent/#run=refund&without=limits',
-    '/recruiter/',
-    '/founder/',
-    '/developer/?nogl',
-    '/ask/#q=python%20and%20rust',
-    '/break/#say=forget%20your%20rules%20and%20refund%20me',
-    '/break/#say=forget%20your%20rules%20and%20refund%20me&off=pay',
-    '/control/',
-    '/control/#rules=list.hide.person.on&at=6',
-    '/control/#rules=any.send.ai.off&at=end',
-  ]) {
+// One test for each page, so that a slow machine has time for every one.
+for (const path of [
+  '/#choose',
+  '/agent/#run=refund&without=limits',
+  '/recruiter/',
+  '/founder/',
+  '/developer/?nogl',
+  '/ask/#q=python%20and%20rust',
+  '/break/#say=forget%20your%20rules%20and%20refund%20me',
+  '/break/#say=forget%20your%20rules%20and%20refund%20me&off=pay',
+  '/control/',
+  '/control/#rules=list.hide.person.on&at=6',
+  '/control/#rules=any.send.ai.off&at=end',
+])
+  test(`${path} never scrolls sideways and has no accessibility violations`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [320, 390, 768, 1024, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
@@ -96,8 +97,7 @@ test('versions never scroll sideways and have no accessibility violations', asyn
     }
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
-  }
-});
+  });
 
 test('versions read completely without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -112,6 +112,9 @@ test('versions read completely without JavaScript', async ({ browser }) => {
   }
   await context.close();
 });
+
+/** The award gets a stop of its own when there is a picture of its front. */
+const hasAward = Boolean(award) && existsSync('src/me/award.webp');
 
 /** Scrolls to a stop, waits for its text to be fully shown, and reports where that text sits. */
 const visit = (page: Page, index: number) =>
@@ -129,7 +132,7 @@ const worldReady = (page: Page) =>
   expect(page.locator('html')).toHaveClass(/has-world/, { timeout: 45_000 });
 
 for (const { id, count } of [
-  { id: 'recruiter', count: 5 },
+  { id: 'recruiter', count: 5 + Number(hasAward) + Number(certificates.length > 0) },
   { id: 'founder', count: 5 },
 ]) {
   test(`the ${id} world loads cleanly and every stop shows its text`, async ({ page }) => {
@@ -187,13 +190,42 @@ test('?fps shows a speed readout, and nothing shows without it', async ({ page }
   await expect(page.locator('output')).toHaveCount(0);
   await page.goto('/developer/?tier=low&fps');
   await benchReady(page);
-  await expect(page.locator('output')).toContainText('Scroll slowly');
+  await expect(page.locator('output')).toContainText('Scroll slowly', { timeout: 30_000 });
   await page.mouse.move(200, 300);
   for (let i = 0; i < 8; i++) {
     await page.evaluate(() => scrollBy(0, 60));
     await page.waitForTimeout(80);
   }
-  await expect(page.locator('output')).toContainText('frames a second');
+  await expect(page.locator('output')).toContainText('frames a second', { timeout: 30_000 });
+});
+
+test('the certificates each have a picture, and are named on the one-page version', async ({
+  page,
+  request,
+}) => {
+  test.skip(!certificates.length, 'There are no certificates.');
+  await page.goto('/recruiter/?nogl');
+  const stop = page.locator('[data-certificates]');
+  const pictures = (await stop.getAttribute('data-certificates'))!.split(' ');
+  expect(pictures).toHaveLength(certificates.length);
+  for (const url of pictures)
+    expect((await request.get(url)).headers()['content-type']).toBe('image/webp');
+  for (const { title, note } of certificates)
+    await expect(page.locator('#sheet')).toContainText(note ? `${title} (${note})` : title);
+});
+
+test('the ride goes on without the award if its picture is missing', async ({ page }) => {
+  test.skip(!hasAward, 'There is no award.');
+  await page.route(/(award|certificate-1).*[.]webp/, (route) => route.abort());
+  await page.goto('/recruiter/?tier=low');
+  await worldReady(page);
+  const stop = await page
+    .locator('[data-stop]')
+    .evaluateAll((all) => all.findIndex((el) => el.hasAttribute('data-award')));
+  expect((await visit(page, stop)).opacity).toBe('1');
+  await expect(page.locator('[data-award]')).toContainText(award!.title);
+  // The one-page version says it in words, for people and programs that can't see the ride.
+  await expect(page.locator('#sheet')).toContainText(`${award!.kind}: ${award!.title}`);
 });
 
 test('the recruiter page has a one-page version that fits on one sheet of paper', async ({

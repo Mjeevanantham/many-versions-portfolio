@@ -16,6 +16,8 @@ One portfolio, with a version for each visitor. It asks who is looking, then sho
 
 **[See it live](https://v-jeeva.vercel.app)** · [Start](#start) · [Make it yours](#make-it-yours) · [Contribute](CONTRIBUTING.md)
 
+See a real one in use: [my portfolio](https://v-jeeva.vercel.app/recruiter/), where the train stops at a real award and real certificates. The ones that come with this project are samples for a made-up person, and yours replace them.
+
 ## Why it’s different
 
 - **It asks first.** A recruiter, a founder and a developer want different things, so each gets their own version of the same facts.
@@ -99,14 +101,16 @@ pnpm start-fresh
 
 Then fill in these files:
 
-| File in `src/me`             | What it holds                                               |
-| ---------------------------- | ----------------------------------------------------------- |
-| `site.ts`                    | Name, place, links, degree, skills and results              |
-| `words.ts`                   | Headings and the About paragraphs                           |
-| `roles/`, `work/`            | One file for each job and project                           |
-| `problems.ts`                | The problems on the founder page, and what answers them     |
-| `questions.ts`, `samples.ts` | Switchboard answers about your work, and questions to test  |
-| `pages.ts`                   | Titles and descriptions for search engines and shared links |
+| File in `src/me`             | What it holds                                                           |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `site.ts`                    | Name, place, links, degree, skills and results                          |
+| `award.webp`                 | The front of an award, if you have one. It stands on the recruiter page |
+| `certificate-1.webp`…        | Certificates, if you have any. They stand on the recruiter page too     |
+| `words.ts`                   | Headings and the About paragraphs                                       |
+| `roles/`, `work/`            | One file for each job and project                                       |
+| `problems.ts`                | The problems on the founder page, and what answers them                 |
+| `questions.ts`, `samples.ts` | Switchboard answers about your work, and questions to test              |
+| `pages.ts`                   | Titles and descriptions for search engines and shared links             |
 
 When the words are right:
 
@@ -119,6 +123,8 @@ Good to know:
 
 - The scenes are drawn for two jobs, one degree, three projects and four problems. The build stops if `roles` or `work` holds a different number.
 - The pop-up book and the bench monitor show a help desk, an overview of AI use, a phone agent and a launch. If your work is different, redraw those scenes in `src/gl/book/scenes.ts` and `src/gl/bench/monitor.ts`, or leave those versions out.
+- The award on the recruiter page needs `award` in `site.ts` and `award.webp`, a picture 1032 by 1308 pixels with an arched top. With no award, set `award` to `undefined` and delete the picture.
+- Certificates work the same way: list them in `certificates` in `site.ts`, with pictures named `certificate-1.webp` and so on, 1500 by 1060 pixels. With none, use an empty list and delete the pictures.
 - To leave a version out, remove its entries in `src/data/viewers.ts` and `src/me/pages.ts`, its page in `src/pages` and its tests, then search for links to it.
 
 ## How it’s organised

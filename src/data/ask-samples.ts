@@ -139,7 +139,6 @@ const common: Sample[] = [
   ['how tall are you', null],
   ['what are your weaknesses', null],
   ['do you have references', null],
-  ['what certificates do you have', null],
   ['what is your blood group', null],
   ['have you published papers', null],
   ['how much would a chatbot cost', null],

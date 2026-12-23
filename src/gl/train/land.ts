@@ -274,7 +274,7 @@ function hedge(low: boolean) {
 }
 
 /** Tea grows in rows that follow each terrace, so the rows draw the shape of the hill. */
-function tea(material: Material, low: boolean) {
+function tea(material: Material, low: boolean, keep: Vector3[]) {
   const plants: Plant[] = [];
   const random = seeded(21);
   const tones = ['#6f9a3e', '#638f39', '#7ba648', '#587f35'];
@@ -288,6 +288,8 @@ function tea(material: Material, low: boolean) {
       if (d - last < (low ? 0.95 : 0.74)) continue;
       const z = side(x) + d;
       if (!free(x, z)) continue;
+      // Not through the stone that the award and the certificates stand on.
+      if (keep.some((spot) => Math.hypot(x - spot.x, z - spot.z) < 3.1)) continue;
       const slope = Math.abs(ground(x, z + 0.3) - ground(x, z - 0.3)) / 0.6;
       const lean = Math.abs(ground(x + 0.6, z) - ground(x - 0.6, z)) / 1.2;
       if (slope > (tunnel(x) > 0 ? 1.1 : 0.34) || lean > 0.75) continue;
@@ -303,7 +305,7 @@ function tea(material: Material, low: boolean) {
   return planted(hedge(low), material, plants, false);
 }
 
-function trees(material: Material, count: number) {
+function trees(material: Material, count: number, keep: Vector3[]) {
   const random = seeded(77);
   const plants: Plant[] = [];
   const tones = ['#3d6b4a', '#4a7a50', '#345e46', '#5b8a52'];
@@ -322,6 +324,10 @@ function trees(material: Material, count: number) {
       tone: tones[Math.floor(random() * tones.length)],
     });
   }
+  // Nothing grows in front of the award and the certificates.
+  const open = plants.filter(({ at }) =>
+    keep.every((spot) => Math.abs(at.x - spot.x) > 5 || at.z < spot.z - 3),
+  );
   const tall = new Paint();
   tall.add(new CylinderGeometry(0.09, 0.14, 1.4, 5), '#6b4a36', { p: [0, 0.6, 0] });
   // Silver oaks: slim, layered, and planted through tea gardens for shade.
@@ -332,7 +338,7 @@ function trees(material: Material, count: number) {
     [4.05, 0.36, 1.25],
   ])
     tall.add(new ConeGeometry(r, h, 8), '#ffffff', { p: [0, y, 0], r: [0.05, y * 2, 0.04] });
-  return planted(tall.geometry(), material, plants, true);
+  return planted(tall.geometry(), material, open, true);
 }
 
 /** The blue hills behind. Each is a flat cut-out, and the further ones move less. */
@@ -362,7 +368,8 @@ function ridges() {
   return { group, layers };
 }
 
-export function createLand(low: boolean) {
+/** `keep` lists spots in front of the line that trees stay clear of. */
+export function createLand(low: boolean, keep: Vector3[] = []) {
   const root = new Group();
   const soil = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
@@ -377,8 +384,8 @@ export function createLand(low: boolean) {
   root.add(
     viaduct().build(paint),
     portals().build(paint),
-    tea(leaf, low),
-    trees(wood, low ? 130 : 230),
+    tea(leaf, low, keep),
+    trees(wood, low ? 130 : 230, keep),
   );
   const far = ridges();
   root.add(far.group);

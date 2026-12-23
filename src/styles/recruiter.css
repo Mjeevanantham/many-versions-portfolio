@@ -155,6 +155,10 @@ h1 {
 .staged .ride .stop {
   margin-top: 70vh;
 }
+/* Longer, so each certificate can be read. */
+.staged .ride .stop[data-certificates] {
+  height: 300vh;
+}
 .staged .stop-hero {
   height: 135vh;
   padding-top: clamp(4rem, 9vh, 6.5rem);

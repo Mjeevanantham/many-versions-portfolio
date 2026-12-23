@@ -71,6 +71,7 @@ export function fit(
   corners: Vector3[],
   from: Vector3,
   region: Region,
+  near = 14,
 ): Framing {
   const centre = new Box3().setFromPoints(corners).getCenter(new Vector3());
   const direction = from.clone().normalize();
@@ -90,7 +91,6 @@ export function fit(
       y: (Math.max(...ys) + Math.min(...ys)) / 4,
     };
   };
-  let near = 14;
   let far = 200;
   for (let i = 0; i < 24; i++) {
     const mid = (near + far) / 2;

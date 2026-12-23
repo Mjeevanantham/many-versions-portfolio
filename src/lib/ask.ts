@@ -65,6 +65,8 @@ speak talk speaks talks call calls
 voice phone telephone
 frontend front-end ui
 achievement achievements accomplishment accomplishments result results impact
+award awards prize prizes trophy trophies honour honours honor honors recognition recognised recognized
+win won winner
 fast faster performance speed latency optimise optimize optimised optimized improve improved quick quicker
 people employee employees staff
 save store record log

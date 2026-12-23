@@ -1,6 +1,6 @@
 import { firstWord as first, paragraphs, type Line } from '@/lib/ask-lines';
 import type { CollectionEntry } from 'astro:content';
-import { degree, site, skills, way } from '@me/site';
+import { award, certificates, degree, site, skills, way } from '@me/site';
 import { questions, refuseToo } from '@me/questions';
 import { agentSteps } from './agent';
 import { contacts } from './contacts';
@@ -118,6 +118,36 @@ export function askLines(
       from: pages.recruiter,
       next: ['experience', 'tools', 'about'],
     },
+    ...(award || certificates.length
+      ? [
+          {
+            id: 'award',
+            label: award ? 'Award' : 'Certificates',
+            question: award ? 'Have you won an award?' : 'Do you have any certificates?',
+            also: [
+              'What awards do you have?',
+              'Has your company recognised your work?',
+              'What was the award for?',
+              'Any prizes, honours or recognition?',
+              ...(certificates.length
+                ? ['Do you have a certificate of appreciation?', 'What certificates do you have?']
+                : []),
+            ],
+            answer: [
+              ...(award ? [`Yes, the ${award.kind} for ${award.title}, from ${award.from}.`] : []),
+              ...(certificates.length
+                ? [
+                    `I ${award ? 'also ' : ''}have ${certificates.length > 1 ? 'certificates' : 'a certificate'} of appreciation: ${certificates
+                      .map(({ title, note }) => (note ? `${title} (${note})` : title))
+                      .join(', ')}.`,
+                  ]
+                : []),
+            ],
+            from: pages.recruiter,
+            next: ['now', 'support', 'resume'],
+          },
+        ]
+      : []),
     {
       id: 'place',
       label: 'Location',
