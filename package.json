@@ -1,7 +1,10 @@
 {
-  "name": "jeeva-loom",
-  "version": "0.1.0",
+  "name": "many-versions-portfolio",
+  "version": "1.0.0",
   "license": "MIT",
+  "description": "A 3D portfolio that asks who is looking, then shows the version made for them",
+  "homepage": "https://v-jeeva.vercel.app",
+  "repository": "github:Mjeevanantham/many-versions-portfolio",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",

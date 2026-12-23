@@ -1,0 +1,27 @@
+name: Something is broken
+description: A page, scene or command that doesn’t do what it should
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page or command?
+      placeholder: /control/ or pnpm start-fresh
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to repeat it help most. A picture helps too.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari
+  - type: input
+    id: speed
+    attributes:
+      label: If it is slow, what does the page show with ?fps at the end of its address?
