@@ -50,6 +50,9 @@ export const award: { title: string; kind: string; from: string } | undefined = 
  */
 export const certificates: { title: string; note?: string }[] = [];
 
+/** A small line under their names. Use '' for none. */
+export const certificatesNote = '';
+
 /** What working together is like. */
 export const way =
   'I design the system, write the code, and join the meeting about what it should cost. You talk to the person who builds it.';

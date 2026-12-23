@@ -210,6 +210,10 @@ h1 {
   font-weight: 700;
   line-height: 1.25;
 }
+.ticket-note {
+  margin-top: 1rem;
+  text-wrap: balance;
+}
 .ticket-facts {
   display: grid;
   gap: 0.35rem;

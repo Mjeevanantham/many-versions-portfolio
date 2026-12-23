@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { roles } from './me';
 import { resumeText } from '../scripts/resume-text.mjs';
 import { problems } from '../src/me/problems';
-import { award, certificates, site } from '../src/me/site';
+import { award, certificates, certificatesNote, site } from '../src/me/site';
 import { viewers } from '../src/data/viewers';
 
 const collectErrors = (page: Page) => {
@@ -206,6 +206,7 @@ test('the certificates each have a picture, and are named on the one-page versio
   test.skip(!certificates.length, 'There are no certificates.');
   await page.goto('/recruiter/?nogl');
   const stop = page.locator('[data-certificates]');
+  await expect(stop).toContainText(certificatesNote);
   const pictures = (await stop.getAttribute('data-certificates'))!.split(' ');
   expect(pictures).toHaveLength(certificates.length);
   for (const url of pictures)
@@ -382,3 +383,36 @@ test('sound stays off until asked for, then is remembered', async ({ page }) => 
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).not.toHaveAttribute('data-audio', 'made');
 });
+
+for (const id of ['agent', 'break', 'control', 'ask'])
+  test(`the scene never blinks when its size changes on /${id}/`, async ({ page }) => {
+    test.setTimeout(90_000);
+    // Setting its width empties a canvas. This looks at it once the code that did so is done.
+    await page.addInitScript(() => {
+      const seen: boolean[] = [];
+      Object.assign(window, { seen });
+      const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+      Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+        ...width,
+        set(this: HTMLCanvasElement, value: number) {
+          width.set!.call(this, value);
+          if (!this.closest('.stage')) return;
+          queueMicrotask(() => {
+            const gl = this.getContext('webgl2');
+            if (!gl) return;
+            const pixels = new Uint8Array(this.width * this.height * 4);
+            gl.readPixels(0, 0, this.width, this.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            seen.push(pixels.some((value) => value > 0));
+          });
+        },
+      });
+    });
+    await page.goto(`/${id}/?tier=low`);
+    await expect(page.locator('html')).toHaveClass(/has-world/, { timeout: 45_000 });
+    await page.evaluate(() => ((window as unknown as { seen: boolean[] }).seen.length = 0));
+    const { width, height } = page.viewportSize()!;
+    await page.setViewportSize({ width: width - 20, height });
+    const seen = () => page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+    await expect.poll(async () => (await seen()).length).toBeGreaterThan(0);
+    expect(await seen()).not.toContain(false);
+  });

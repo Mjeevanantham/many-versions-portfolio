@@ -56,6 +56,9 @@ export const certificates: { title: string; note?: string }[] = [
   { title: 'Helping New Colleagues', note: '2025' },
 ];
 
+/** A small line under their names. Use '' for none. */
+export const certificatesNote = 'Made-up examples, to replace with your own.';
+
 /** What working together is like. */
 export const way =
   'I like small steps and plain words. You see something working every week, and you can always ask me why it works that way.';

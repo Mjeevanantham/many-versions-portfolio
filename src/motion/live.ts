@@ -60,6 +60,8 @@ async function start<T extends Live>({ desk, font, make, ready, lost, target }: 
   const size = () => scene.resize(stage.clientWidth, stage.clientHeight, ratio, innerWidth < 900);
   const resize = () => {
     size();
+    // A new size empties the canvas, so fill it at once or the scene blinks for a frame.
+    if (alive) scene.draw(look);
     wake();
   };
   const governor = new Governor(ratio, (next) => {

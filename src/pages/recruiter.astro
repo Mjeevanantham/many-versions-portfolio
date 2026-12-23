@@ -7,7 +7,7 @@ import '@/styles/resume.css';
 import Head from '@/components/Head.astro';
 import ViewerBar from '@/components/ViewerBar.astro';
 import { contacts } from '@/data/contacts';
-import { award, certificates, degree, results, site, skills } from '@me/site';
+import { award, certificates, certificatesNote, degree, results, site, skills } from '@me/site';
 import { getStories, getWork } from '@/lib/content';
 import { person } from '@/lib/person';
 import { words } from '@me/words';
@@ -62,6 +62,7 @@ const line = [
           facts: [],
           products: named,
           certificates: papers.join(' '),
+          note: certificatesNote,
         },
       ]
     : []),
@@ -140,6 +141,7 @@ const line = [
                   ))}
                 </ol>
               )}
+              {'note' in rest && rest.note && <p class="ticket-note">{rest.note}</p>}
               {facts.length > 0 ? (
                 <ul class="ticket-facts">
                   {facts.map(({ value, what }) => (

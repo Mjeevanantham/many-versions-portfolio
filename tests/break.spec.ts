@@ -116,7 +116,8 @@ test('the claw acts a message out, and a click on a lever flips it', async ({ pa
   const narrow = page.viewportSize()!.width < 900;
   // Clicks like a mouse. `canvas.click` first waits for quick frames, which slow machines lack.
   await page.mouse.click(
-    box.x + box.width * (narrow ? 0.22 : 0.578),
+    // On a phone the machine is centred, and as wide as the height of the canvas lets it be.
+    narrow ? box.x + box.width / 2 - box.height * 0.315 : box.x + box.width * 0.578,
     box.y + box.height * (narrow ? 0.84 : 0.81),
   );
   await expect(lever(page, guardNotes.own.name)).not.toBeChecked();
