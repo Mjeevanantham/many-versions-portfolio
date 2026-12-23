@@ -126,6 +126,16 @@ test('the claw acts a message out, and a click on a lever flips it', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('a story takes no longer on a machine that draws slowly', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (draw) => window.setTimeout(() => draw(performance.now()), 800);
+  });
+  await page.goto('/break/?tier=low');
+  await worldReady(page);
+  await say(page, tricks[0]!.example);
+  await expect(verdict(page)).toBeVisible({ timeout: 18_000 });
+});
+
 test('a long run can be skipped', async ({ page }) => {
   await page.goto('/break/?tier=low');
   await worldReady(page);

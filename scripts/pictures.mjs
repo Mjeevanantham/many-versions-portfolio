@@ -56,6 +56,12 @@ const cards = {
       #card { left: 56px; top: 130px; color: #23104a; font-family: 'Baloo 2 Variable' }
       #card b { font-size: 88px; font-weight: 800; letter-spacing: -0.03em }`,
   },
+  control: {
+    url: '/control/?tier=high',
+    css: `.stage { visibility: visible }
+      #card { left: 56px; top: 118px; color: #14204f; font-family: 'Jost Variable' }
+      #card b { font-size: 84px; font-weight: 700; letter-spacing: -0.035em }`,
+  },
   explore: {
     url: '/explore/?tier=high',
     css: `#card { left: 0; right: 0; bottom: 0; padding: 44px 40px 46px 214px; background: #0b0f26; color: #f1eee6; font-family: 'Anybody Variable' }

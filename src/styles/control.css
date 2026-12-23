@@ -1,0 +1,594 @@
+@import 'tailwindcss/preflight' layer(base);
+
+/* An office with its front off, under a big sky that turns from morning blue to evening peach. */
+@property --sky {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #86d0f7;
+}
+:root {
+  --sky: #86d0f7;
+  --ink: #14204f;
+  --red: #c9241b;
+  --sun: #ffc93f;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+}
+[data-sky='2'],
+[data-sky='3'],
+[data-sky='4'] {
+  --sky: #6cc6f5;
+}
+[data-sky='5'],
+[data-sky='6'] {
+  --sky: #9fd3ee;
+}
+[data-sky='7'] {
+  --sky: #ffd99c;
+}
+[data-sky='8'] {
+  --sky: #ffc391;
+}
+[data-sky='end'] {
+  --sky: #ffae8f;
+}
+html {
+  background: var(--sky);
+  transition: --sky 1.2s;
+}
+body {
+  color: var(--ink);
+  font:
+    480 clamp(1.0625rem, 1rem + 0.25vw, 1.25rem) / 1.4 'Jost Variable',
+    'Futura',
+    'Century Gothic',
+    sans-serif;
+}
+a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+button,
+label {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  translate: 0;
+}
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  font-weight: 600;
+}
+.viewer-bar {
+  display: flex;
+  gap: 1.5rem;
+}
+.bar :is(a, button) {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.bar :is(a, button):hover {
+  text-decoration: underline;
+}
+[data-sound]::after {
+  content: '\00a0off';
+}
+[data-sound][aria-pressed='true']::after {
+  content: '\00a0on';
+}
+
+.desk {
+  position: relative;
+  display: flow-root;
+}
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.has-world .stage canvas {
+  opacity: 1;
+}
+/* A still picture of the office, for when it can't be drawn live. */
+.photo {
+  display: none;
+}
+.copy {
+  position: relative;
+  width: 100%;
+  padding: clamp(4.5rem, 12vh, 7.5rem) var(--gutter) 3rem;
+}
+h1,
+.copy > div h2 {
+  font-size: clamp(2.3rem, 0.8rem + 3.6vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  outline: none;
+}
+.intro,
+.why {
+  max-width: 32rem;
+  margin-top: 0.9rem;
+  font-size: 1.1em;
+}
+.on .copy {
+  padding-top: clamp(3.8rem, 9vh, 6rem);
+}
+.on h1 {
+  margin-bottom: 1.6rem;
+  font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.4rem);
+  letter-spacing: -0.01em;
+}
+.time {
+  margin-bottom: 0.2rem;
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The dials again, as real controls. */
+fieldset {
+  margin-top: 1rem;
+}
+legend {
+  margin-bottom: 0.3rem;
+  font-weight: 650;
+}
+.dial {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 36rem;
+  border: 3px solid var(--ink);
+  background: #fff;
+}
+.dial label {
+  position: relative;
+}
+.dial label + label {
+  border-left: 3px solid var(--ink);
+}
+.dial input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dial span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 48px;
+  padding: 0.3rem 0.4rem;
+  text-align: center;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.dial label:hover span {
+  background: var(--sun);
+}
+.dial :checked + span,
+.dial label:hover :checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+.dial :focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  min-height: 48px;
+  margin-top: 0.6rem;
+  font-weight: 650;
+}
+.record input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--ink);
+}
+.go {
+  display: inline-block;
+  min-height: 54px;
+  padding: 0.45rem 1.6rem;
+  background: var(--red);
+  color: #fff;
+  font-size: 1.1em;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  align-content: center;
+}
+.go:hover {
+  background: var(--ink);
+}
+#start {
+  margin-top: 0.7rem;
+}
+.link {
+  min-height: 48px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* One request on its way */
+#gates {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+}
+#gates div {
+  padding: 0.6rem 0;
+  border-top: 3px solid var(--ink);
+  animation: arrive 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+dt {
+  font-weight: 700;
+}
+#gates :is(dt, dd) {
+  line-height: 1.3;
+}
+#ending {
+  max-width: 34rem;
+}
+#gates div,
+#ending {
+  scroll-margin-bottom: 8rem;
+}
+#ending:not(:empty) {
+  padding: 0.75rem 1rem;
+  background: #fff;
+  font-size: 1.1em;
+  font-weight: 650;
+  line-height: 1.3;
+  animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+[data-out='true'] #ending {
+  background: var(--ink);
+  color: #fff;
+}
+#gates:empty + #ending {
+  margin-top: 1.1rem;
+}
+/* The next step stays in reach while the story grows above it. */
+.controls {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  max-width: 34rem;
+  padding-block: 0.9rem;
+  background: var(--sky);
+}
+#tally {
+  flex-basis: 100%;
+  min-height: 1.4em;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+/* The end of the day */
+.score {
+  max-width: 34rem;
+  margin-block: 1.1rem 1.2rem;
+  border-bottom: 3px solid var(--ink);
+}
+.score div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 3px solid var(--ink);
+}
+.score dt {
+  font-weight: 600;
+}
+.score dd {
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.on #rules {
+  margin-top: 2.2rem;
+}
+#again,
+#log h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+#log {
+  max-width: 36rem;
+  margin-top: 2.4rem;
+}
+#log ol {
+  margin-top: 0.8rem;
+  border-bottom: 3px solid var(--ink);
+}
+#log li {
+  display: grid;
+  grid-template-columns: 3.4em 1fr;
+  padding-block: 0.55rem;
+  border-top: 3px solid var(--ink);
+  line-height: 1.3;
+}
+#log li > span {
+  align-self: center;
+  font-weight: 600;
+}
+#log a {
+  align-content: center;
+  min-height: 30px;
+  font-weight: 700;
+}
+#log p {
+  grid-column: 2;
+}
+
+.notes {
+  position: relative;
+  padding: clamp(2.5rem, 8vh, 5.5rem) var(--gutter) 4rem;
+  background: var(--sun);
+}
+.notes section + section {
+  margin-top: clamp(2.5rem, 8vh, 5rem);
+}
+.notes h2 {
+  max-width: 52rem;
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.notes section > :is(h2 + *, .four, .days) {
+  margin-top: 1rem;
+}
+.notes section > p + p {
+  margin-top: 0.7rem;
+}
+.notes p {
+  max-width: 42rem;
+}
+.four {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.4rem clamp(1.5rem, 4vw, 4rem);
+}
+.four dt,
+article h3 {
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+article p {
+  margin-top: 0.4rem;
+}
+.part {
+  font-weight: 650;
+}
+details {
+  max-width: 60rem;
+  border-top: 3px solid var(--ink);
+}
+details:last-child {
+  border-bottom: 3px solid var(--ink);
+}
+summary {
+  min-height: 60px;
+  padding-block: 0.7rem;
+  align-content: center;
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.how {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+.sums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin-top: 0.7rem;
+}
+.days ol {
+  display: grid;
+  gap: 1rem clamp(2rem, 4vw, 4rem);
+  margin-block: 1.2rem;
+}
+.days h3,
+.short {
+  font-weight: 700;
+}
+.open {
+  margin-bottom: 1.4rem;
+}
+.closing ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  margin-top: 0.5rem;
+}
+.closing a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  font-weight: 700;
+}
+
+/* Without scripts no day can be run, so only the written days are offered. */
+@media (scripting: none) {
+  form,
+  .open {
+    display: none !important;
+  }
+}
+/* Room for the office is kept from the start, so the text never jumps when it arrives. */
+@media (scripting: enabled) {
+  html:not(.plain) .desk {
+    min-height: 100svh;
+  }
+}
+@media (min-width: 900px) {
+  .copy {
+    width: min(48%, 45rem);
+    padding-right: 0;
+  }
+  .days ol {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* Headings on the left, so the reading starts where the office stood. */
+  .notes section {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+  .notes section > * {
+    grid-column: 2;
+  }
+  .notes section > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  .notes section > h2 + * {
+    margin-top: 0.35rem;
+  }
+  .four {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* The office stays in view beside a long list. */
+  .stage {
+    position: sticky;
+    top: 0;
+    margin-bottom: -100svh;
+  }
+}
+@media (max-width: 899px) {
+  .bar {
+    justify-content: space-between;
+    padding-block: 0.15rem;
+  }
+  .copy,
+  .on .copy {
+    padding-top: 1rem;
+  }
+  .stage {
+    position: relative;
+    height: 42svh;
+    margin-top: 3rem;
+    background: var(--sky);
+  }
+  /* The office stays on top while the words scroll underneath. */
+  .has-world .stage {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+  .on h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .on .copy {
+    padding-top: 0.6rem;
+  }
+  .copy > div h2 {
+    font-size: 1.8rem;
+  }
+  .why {
+    margin-top: 0.5rem;
+    font-size: 1em;
+  }
+  .controls {
+    padding-block: 0.6rem;
+  }
+  #tally {
+    margin-top: 0.2rem;
+  }
+  .dial span {
+    font-size: 0.95rem;
+  }
+}
+.plain .stage canvas {
+  display: none;
+}
+.plain .photo {
+  display: block;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (scripting: none) {
+  .stage canvas {
+    display: none;
+  }
+  .photo {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 50%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+@media (max-width: 899px) {
+  .photo {
+    width: 100% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .stage canvas {
+    transition: none;
+  }
+  #gates div,
+  #ending {
+    animation: none !important;
+  }
+}

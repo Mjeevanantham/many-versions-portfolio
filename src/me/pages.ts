@@ -10,7 +10,7 @@ export const pages = {
     title: 'Jeevanantham M (Jeeva): AI agents and full stack software',
     description: site.description,
     picture:
-      'Seven scenes in two rows: a train, a pop-up shop, trays of parts, a loom, a marble run, a claw machine and a switchboard.',
+      'Eight scenes in two rows: a train, a pop-up shop, trays of parts, a loom, a marble run, a claw machine, an office and a switchboard.',
   },
   recruiter: {
     title: 'Jeevanantham M: full stack developer who builds AI agents',
@@ -46,6 +46,14 @@ export const pages = {
       'Type anything to trick a pretend AI agent out of an address, money or a secret code. See which safeguard stops it, then switch that off.',
     picture: 'A red claw machine with a sign that reads “Say anything” and a claw with two eyes.',
     card: ['This claw\nbelieves\nanything\nyou tell it.'],
+  },
+  control: {
+    title: 'Control room: set the AI rules for an office',
+    description:
+      'Decide how eight people may use AI, then watch one day go by. Too loose and secrets get out. Too strict and people go around you.',
+    picture:
+      'An office with its front off: four rooms, glass pipes, and a control room with dials below.',
+    card: ['Everyone\nhere uses AI.\nYou set\nthe rules.'],
   },
   ask: {
     title: 'Ask Jeeva: a switchboard that answers questions',

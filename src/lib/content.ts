@@ -6,6 +6,8 @@ export type Problem = {
   problem: string;
   /** Also list this project at the end of the agent page. Needs a `role` and a `status`. */
   onAgentPage?: boolean;
+  /** Also list it at the end of the control room page. The same two are needed. */
+  onControlPage?: boolean;
 } & ({ work: number } | { role: number; title: string; summary: string });
 
 /** The scenes are drawn for exactly this much, so a build with more or less stops here. */

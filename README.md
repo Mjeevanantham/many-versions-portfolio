@@ -2,7 +2,7 @@
 
 A personal site that asks who is looking, then shows the version made for them.
 
-[![The home page asks “Who’s looking?” above seven doors, one for each version](public/share/home.jpg)](https://v-jeeva.vercel.app)
+[![The home page asks “Who’s looking?” above eight doors, one for each version](public/share/home.jpg)](https://v-jeeva.vercel.app)
 
 **[See it live](https://v-jeeva.vercel.app)**, or go straight to a version:
 
@@ -38,6 +38,10 @@ A personal site that asks who is looking, then shows the version made for them.
     </td>
   </tr>
   <tr>
+    <td width="50%" valign="top">
+      <a href="https://v-jeeva.vercel.app/control/"><img src="public/share/control.jpg" alt="An office with its front off: four rooms, glass pipes, and a control room with dials below"></a>
+      <br><b>People who worry about AI</b><br>An office where you set the AI rules and watch one day go by
+    </td>
     <td width="50%" valign="top">
       <a href="https://v-jeeva.vercel.app/explore/"><img src="public/share/explore.jpg" alt="A name woven in white thread on a dark blue loom"></a>
       <br><b>Everyone else</b><br>A loom that weaves the page

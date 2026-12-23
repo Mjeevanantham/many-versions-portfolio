@@ -17,6 +17,7 @@ export const problems: Problem[] = [
     problem: 'We can’t see how our people use AI.',
     work: 2,
     onAgentPage: true,
+    onControlPage: true,
   },
   {
     id: 'voice',

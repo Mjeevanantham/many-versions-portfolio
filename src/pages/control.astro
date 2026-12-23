@@ -1,0 +1,228 @@
+---
+import '@fontsource-variable/jost/wght.css';
+import '@/styles/control.css';
+import { Image } from 'astro:assets';
+import office from '@/assets/door-control.webp';
+import Head from '@/components/Head.astro';
+import ViewerBar from '@/components/ViewerBar.astro';
+import { contacts } from '@/data/contacts';
+import { counts, examples, ruleNotes, verdict } from '@/data/control';
+import { getWork } from '@/lib/content';
+import { choices, noRules, report, ruleIds, write } from '@/lib/day';
+import { person } from '@/lib/person';
+import { problems } from '@me/problems';
+import { site } from '@me/site';
+
+const work = await getWork();
+const mine = problems.flatMap((entry) => {
+  if (!entry.onControlPage || !('work' in entry)) return [];
+  const { data } = work.find((w) => w.data.order === entry.work)!;
+  return { ...data, href: `/founder/#${entry.id}` };
+});
+const dials = ruleIds.filter((id) => id !== 'record');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head page="control" themeColor="#86d0f7" jsonLd={person(Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#notes">
+      Skip to the explanation
+    </a>
+    <header class="bar">
+      <button type="button" id="motion-toggle" aria-pressed="false" hidden>
+        Pause motion
+      </button>
+      <ViewerBar />
+    </header>
+    <main>
+      <section class="desk" aria-labelledby="title">
+        <div class="stage" aria-hidden="true">
+          <canvas></canvas>
+          <Image
+            class="photo"
+            src={office}
+            alt=""
+            widths={[480, 960]}
+            sizes="(max-width: 899px) 90vw, 45vw"
+            loading="lazy"
+          />
+        </div>
+        <div class="copy">
+          <h1 id="title">Everyone here uses AI. You set the rules.</h1>
+          <p class="intro">
+            Right now there are none. Turn the dials, then run one day at a made-up shoe company and
+            see what gets done and what gets out.
+          </p>
+          <div id="request" hidden>
+            <p class="time"></p>
+            <h2 tabindex="-1"></h2>
+            <p class="why"></p>
+            <dl id="gates" aria-live="polite"></dl>
+            <p id="ending" role="status"></p>
+            <div class="controls">
+              <button type="button" class="go" id="next">
+                Next request
+              </button>
+              <button type="button" class="link" id="last">
+                Skip to 5:00
+              </button>
+              <p id="tally"></p>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <div role="status">
+              <p class="time">5:00</p>
+              <h2 tabindex="-1"></h2>
+              <p class="why"></p>
+            </div>
+            <dl class="score">
+              {counts.map(([id, name]) => (
+                <div>
+                  <dt>{name}</dt>
+                  <dd data-count={id}>0</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" class="go" id="tip"></button>
+          </div>
+          <form id="rules">
+            <h2 id="again" hidden>
+              Change a rule and the day is worked out again
+            </h2>
+            {dials.map((id) => (
+              <fieldset>
+                <legend>{ruleNotes[id].name}</legend>
+                <div class="dial">
+                  {choices[id].map((choice, i) => (
+                    <label>
+                      <input
+                        type="radio"
+                        name={id}
+                        value={choice}
+                        checked={noRules[id] === choice}
+                        autocomplete="off"
+                      />
+                      <span>{ruleNotes[id].options[i]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+            <label class="record">
+              <input type="checkbox" name="record" autocomplete="off" />
+              {ruleNotes.record.name}
+            </label>
+            <button type="submit" class="go" id="start">
+              Start the day
+            </button>
+          </form>
+          <div id="log" hidden>
+            <h2>How each request went</h2>
+            <ol></ol>
+          </div>
+        </div>
+      </section>
+      <div class="notes" id="notes" data-cover>
+        <section aria-labelledby="rules-title">
+          <h2 id="rules-title">Rules people can live with</h2>
+          <p>
+            Every rule here can be too loose or too strict. Too loose, and private things leave. Too
+            strict, and people still have a job to finish, so they use AI where you can’t see it.
+          </p>
+          <dl class="four">
+            {ruleIds.map((id) => (
+              <div>
+                <dt>{ruleNotes[id].short}</dt>
+                <dd>{ruleNotes[id].text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section aria-labelledby="days-title">
+          <h2 id="days-title">The same day, three ways</h2>
+          <p>Open one to read what happens to all eight requests.</p>
+          <div class="days">
+            {examples.map(({ name, rules }) => {
+              const day = report(rules);
+              const { title, text } = verdict(rules, day);
+              return (
+                <details>
+                  <summary>{name}</summary>
+                  <p class="how">{title}</p>
+                  <p>{text}</p>
+                  <ul class="sums">
+                    {counts.map(([id, label]) => (
+                      <li>
+                        {label}: <b>{day[id]}</b>
+                      </li>
+                    ))}
+                  </ul>
+                  <ol>
+                    {day.outcomes.map(({ request, stops, short }) => (
+                      <li>
+                        <h3>
+                          {request.time}, {request.title[0].toLowerCase() + request.title.slice(1)}
+                        </h3>
+                        <p>
+                          {request.why} {stops.map((stop) => stop.text).join(' ')}
+                        </p>
+                        <p class="short">{short}.</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <a class="go open" href={write(rules, 'end')} data-rules>
+                    See this day in the office
+                  </a>
+                </details>
+              );
+            })}
+          </div>
+        </section>
+        <section aria-labelledby="real-title">
+          <h2 id="real-title">How real is this?</h2>
+          <p>
+            No live AI is used here. I wrote the eight requests, and fixed rules decide what happens
+            to them. The company, its people and its numbers are made up.
+          </p>
+          <p>
+            The counts are only sums of what happened that day. They are not a risk score for a real
+            company, where the day is longer and the right answer is rarely this neat.
+          </p>
+        </section>
+        {mine.length > 0 && (
+          <section aria-labelledby="work-title">
+            <h2 id="work-title">The real one I work on</h2>
+            {mine.map(({ title, summary, role, status, href }) => (
+              <article>
+                <h3>
+                  <a href={href}>{title}</a>
+                </h3>
+                <p>{summary}</p>
+                <p class="part">
+                  My part: {role}. {status}.
+                </p>
+              </article>
+            ))}
+          </section>
+        )}
+        <section class="closing" aria-labelledby="closing-title">
+          <h2 id="closing-title">What goes out of your windows?</h2>
+          <p>Tell me how people use AI where you work, and which rule nobody follows.</p>
+          <ul>
+            {contacts.map(({ label, href }) => (
+              <li>
+                <a href={href}>{label === 'Email' ? site.email : label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '@/motion/control';
+    </script>
+  </body>
+</html>

@@ -67,17 +67,21 @@ async function start<T extends Live>({ desk, font, make, ready, lost, target }: 
     resize();
   });
   const frame = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.1);
+    // A slow machine moves on by as much time as really passed, in small steps, so a story takes
+    // as long there as anywhere. Longer gaps mean that the tab was in the background.
+    const dt = Math.min((now - last) / 1000, 1);
     last = now;
     if (!alive) return void (running = false);
-    let moving = scene.step(dt, still());
+    let moving = false;
+    const steps = Math.max(1, Math.ceil(dt / 0.1));
+    for (let i = 0; i < steps; i++) moving = scene.step(dt / steps, still());
     for (const n of [0, 1]) {
       const goal = still() ? 0 : aim[n];
       if (Math.abs(goal - look[n]) > 0.002) moving = true;
       look[n] += (goal - look[n]) * (1 - Math.exp(-dt * 4));
     }
     scene.draw(look);
-    governor.sample(dt);
+    governor.sample(Math.min(dt, 0.1));
     running = moving && !document.hidden;
     if (running) requestAnimationFrame(frame);
   };

@@ -34,6 +34,11 @@ export const viewers = [
     line: 'Trick a claw machine into dropping what it should keep.',
   },
   {
+    id: 'control',
+    title: 'I worry about AI',
+    line: 'Set the rules for an office, then watch one day go by.',
+  },
+  {
     id: 'ask',
     title: 'I have a question',
     line: 'Type it and watch a switchboard find the answer.',
